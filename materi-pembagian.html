@@ -3,69 +3,84 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Materi Penjumlahan</title>
+  <title>Course Pembagian</title>
   <link rel="icon" href="asset/logo.png" type="image/x-icon">
-  <link rel="stylesheet" href="css/materi-pembagian.css">
+  <link rel="stylesheet" href="css/materi-course.css">
 </head>
 <body>
-  <div class="background-zoom" id="bgZoom"></div>
-  <a href="materi-page.html" class="back-btn-simple" title="Kembali" aria-label="Kembali ke materi">
-    <svg viewBox="0 0 32 32" fill="none">
-      <path d="M19.5 8L12 16L19.5 24" stroke="#917003" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-      <ellipse cx="16" cy="15" rx="12" ry="13.5" fill="none" stroke="#ede1a9" stroke-width="2.2" opacity="0.45"/>
-      <ellipse cx="16" cy="18" rx="4" ry="1.4" fill="#ffffffbb" opacity="0.53" transform="rotate(-7 16 18)"/>
-    </svg>
-  </a>
-  <div class="judul-wrapper-center">
-    <h1 class="judul-materi-have-fun" id="judulPembagian">Materi Pembagian</h1>
-  </div>
-  <div class="gambar-wkwkk-bawah">
-    <img src="asset/wkwkk.gif" alt="wkwkk gif" style="opacity:0; transform:translateY(100px) scale(0.50); animation:swipeTopWkwkk 1.10s cubic-bezier(.21,.70,.90,1.1) forwards;">
-    <style>
-    @keyframes swipeTopWkwkk {
-      0% {
-        opacity: 0;
-        transform: translateY(100px) scale(0.95);
-        filter: blur(12px);
-      }
-      55% {
-        opacity: 1;
-        transform: translateY(-10px) scale(1.02);
-        filter: blur(0.5px);
-      }
-      80% {
-        opacity: 1;
-        transform: translateY(4px) scale(0.97);
-        filter: blur(0);
-      }
-      100% {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-        filter: blur(0);
-      }
-    }
-    </style>
-  </div>
-  <script>
-    document.addEventListener('DOMContentLoaded', function () {
-      document.body.classList.add('hide-scroll');
-      setTimeout(() => {
-        document.body.style.filter = "blur(0px) brightness(1)";
-        var bg = document.getElementById('bgZoom');
-        if (bg) {
-          bg.classList.add('zoomed');
-        }
-         setTimeout(function() {
-          document.body.classList.remove('hide-scroll');
-        }, 1650);
-      }, 50);
-      setTimeout(function() {
-        var judul = document.getElementById('judulPembagian');
-        if (judul) {
-          judul.classList.add('animate-bounce-fall');
-        }
-      }, 180);
-    });
-  </script>
+  <main class="course-shell">
+    <div class="course-topbar">
+      <a href="materi-page.html" class="back-link">Kembali ke Materi</a>
+      <div class="course-label">Course Matematika Dasar</div>
+    </div>
+
+    <section class="course-hero">
+      <article class="video-panel">
+        <div class="video-placeholder">
+          <div class="play-tile">
+            <div class="play-button" aria-hidden="true"></div>
+            <h1>Pembagian</h1>
+            <p>Video demo materi. Nanti area ini bisa diganti dengan file video pembelajaran asli.</p>
+          </div>
+        </div>
+        <div class="course-summary">
+          <h2>Memahami Pembagian sebagai Membagi Sama Rata</h2>
+          <p>Course ini mengenalkan pembagian dasar, hubungan pembagian dengan perkalian, dan strategi menyelesaikan soal cerita.</p>
+        </div>
+      </article>
+
+      <aside class="lesson-panel">
+        <h2>Daftar Video</h2>
+        <div class="lesson-list">
+          <div class="lesson-item active">
+            <span class="lesson-number">1</span>
+            <span class="lesson-title">Konsep Membagi Sama Rata</span>
+            <span class="lesson-duration">05:20</span>
+          </div>
+          <div class="lesson-item">
+            <span class="lesson-number">2</span>
+            <span class="lesson-title">Hubungan dengan Perkalian</span>
+            <span class="lesson-duration">06:10</span>
+          </div>
+          <div class="lesson-item">
+            <span class="lesson-number">3</span>
+            <span class="lesson-title">Pembagian Bersusun</span>
+            <span class="lesson-duration">06:40</span>
+          </div>
+          <div class="lesson-item">
+            <span class="lesson-number">4</span>
+            <span class="lesson-title">Latihan Soal Cerita</span>
+            <span class="lesson-duration">04:10</span>
+          </div>
+        </div>
+        <div class="course-progress">
+          <div class="progress-copy">
+            <span>Progress demo</span>
+            <span>25%</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill"></div></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="module-grid">
+      <article class="module-card">
+        <h3>Target Belajar</h3>
+        <p>Siswa memahami bahwa 12 : 3 berarti 12 benda dibagi sama rata ke 3 kelompok.</p>
+      </article>
+      <article class="module-card">
+        <h3>Contoh Singkat</h3>
+        <p>16 kue dibagi untuk 4 anak. Setiap anak mendapat 16 : 4 = 4 kue.</p>
+      </article>
+      <article class="module-card">
+        <h3>Checklist</h3>
+        <ul>
+          <li>Mengenal simbol :</li>
+          <li>Membagi sama rata</li>
+          <li>Menyelesaikan soal cerita</li>
+        </ul>
+      </article>
+    </section>
+  </main>
 </body>
 </html>

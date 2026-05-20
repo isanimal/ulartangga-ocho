@@ -1,1169 +1,2551 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Ular Tangga Matematika Hewan</title>
-    <link rel="icon" href="asset/logo.png" type="image/x-icon">
+    <link rel="icon" href="asset/logo.png" type="image/x-icon" />
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Fredoka+One&family=Roboto:wght@700&display=swap');
+      @import url("https://fonts.googleapis.com/css2?family=Fredoka+One&family=Roboto:wght@700&display=swap");
 
-        :root {
-            --audio-btn-bg: rgba(255, 255, 255, 0.856);
-            --audio-btn-shadow: 0 3px 8px rgba(0,0,0,0.13), 0 0 0 2px #fffbe4;
-            --audio-btn-radius: 50%;
-            --audio-btn-size: clamp(28px, 7vw, 46px);
-            --volume-slider-orange-dark: #ffe3be;
-            --volume-slider-orange-dark-light: #e29120;
-        }
+      :root {
+        --audio-btn-bg: rgba(255, 255, 255, 0.856);
+        --audio-btn-shadow: 0 3px 8px rgba(0, 0, 0, 0.13), 0 0 0 2px #fffbe4;
+        --audio-btn-radius: 50%;
+        --audio-btn-size: clamp(28px, 7vw, 46px);
+        --volume-slider-orange-dark: #ffe3be;
+        --volume-slider-orange-dark-light: #e29120;
+      }
 
-        body {
-            font-family: 'Roboto', sans-serif;
-            background: url('asset/backgrround_lp.png') no-repeat center center fixed;
-            background-size: cover;
-            margin: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            min-height: 100vh;
-            overflow: hidden;
-            opacity: 0;
-            transition: opacity 0.7s cubic-bezier(.44,.05,.54,1);
-        }
-        body.fadein {
-            opacity: 1;
-        }
-        h1 {
-            font-family: 'Fredoka One', cursive;
-            font-size: 32px;
-            margin: 10px 0;
-            color: #006064;
-            text-shadow: 2px 2px 0px #fff;
-        }
+      body {
+        font-family: "Roboto", sans-serif;
+        background: url("asset/backgrround_lp.png") no-repeat center center
+          fixed;
+        background-size: cover;
+        margin: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 100vh;
+        overflow: hidden;
+        opacity: 0;
+        transition: opacity 0.7s cubic-bezier(0.44, 0.05, 0.54, 1);
+      }
+      body.fadein {
+        opacity: 1;
+      }
+      h1 {
+        font-family: "Fredoka One", cursive;
+        font-size: 32px;
+        margin: 10px 0;
+        color: #006064;
+        text-shadow: 2px 2px 0px #fff;
+      }
 
-        .game-wrapper {
-            position: relative;
-            background: rgba(255,255,255,0.9);
-            padding: 15px;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-            transform: scale(0.95);
+      .game-wrapper {
+        position: relative;
+        background: rgba(255, 255, 255, 0.9);
+        padding: 15px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        transform: scale(0.95);
+      }
+      .board-container {
+        position: relative;
+        width: min(95vw, 860px);
+        height: min(620px, calc(95vw * 0.72));
+        border: 5px solid #4f772c;
+        background: radial-gradient(
+          circle at top left,
+          #c6f47a 0%,
+          #7cb342 40%,
+          #558b2f 100%
+        );
+        border-radius: 24px;
+        margin-bottom: 20px;
+        overflow: hidden;
+        box-shadow:
+          inset 0 0 0 1px rgba(255, 255, 255, 0.3),
+          0 18px 45px rgba(0, 0, 0, 0.2);
+      }
+      .board {
+        width: 100%;
+        height: 100%;
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        grid-template-rows: repeat(5, 1fr);
+      }
+      .cell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: clamp(14px, 1.1vw, 20px);
+        color: rgba(0, 0, 0, 0.65);
+        position: relative;
+        box-sizing: border-box;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.16);
+        z-index: 0;
+        padding: 4px;
+      }
+      .cell:nth-child(even) {
+        background: rgba(255, 255, 255, 0.1);
+      }
+      .row-odd:nth-child(odd) {
+        background-color: #dce775;
+      }
+      .row-odd:nth-child(even) {
+        background-color: #aed581;
+      }
+      .row-even:nth-child(odd) {
+        background-color: #ffcc80;
+      }
+      .row-even:nth-child(even) {
+        background-color: #689f38;
+      }
+      .start-cell {
+        background-color: #8bc34a !important;
+        color: #fff !important;
+      }
+      .overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 1;
+      }
+      .overlay .ladder-rail {
+        fill: none;
+        stroke: #6d4c41;
+        stroke-width: 10;
+        stroke-linecap: round;
+        filter: drop-shadow(0 3px 2px rgba(65, 42, 20, 0.24));
+      }
+      .overlay .ladder-rung {
+        fill: none;
+        stroke: #f5e7c6;
+        stroke-width: 8;
+        stroke-linecap: round;
+      }
+      .overlay .snake-body {
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        filter: drop-shadow(0 4px 3px rgba(30, 30, 20, 0.28));
+      }
+      .overlay .snake-highlight {
+        fill: none;
+        stroke: rgba(255, 255, 255, 0.34);
+        stroke-width: 8;
+        stroke-linecap: round;
+        stroke-dasharray: 16 18;
+      }
+      .overlay .snake-head {
+        stroke: rgba(55, 32, 18, 0.24);
+        stroke-width: 3;
+      }
+      .overlay .snake-eye {
+        fill: #fff;
+        stroke: #212121;
+        stroke-width: 1;
+      }
+      .overlay .snake-pupil {
+        fill: #111;
+      }
+      .overlay .snake-tongue {
+        fill: none;
+        stroke: #e53935;
+        stroke-width: 3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+      .token {
+        width: 28px;
+        height: 28px;
+        font-size: 22px;
+        position: absolute;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        filter: drop-shadow(2px 2px 2px rgba(0, 0, 0, 0.5));
+        transition:
+          top 0.5s cubic-bezier(0.25, 1, 0.5, 1),
+          left 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+        top: 290px;
+        left: 10px;
+        pointer-events: none;
+        background: none;
+        text-shadow:
+          1px 1px 1px #eee,
+          0 0 2px #999;
+      }
+      .controls {
+        display: grid;
+        grid-template-columns: auto minmax(260px, 1fr) auto;
+        align-items: center;
+        gap: 28px;
+        background:
+          linear-gradient(180deg, rgba(255, 255, 255, 0.97), rgba(255, 250, 235, 0.94)),
+          radial-gradient(circle at 12% 18%, rgba(255, 213, 79, 0.2), transparent 30%);
+        padding: 18px 24px;
+        border-radius: 30px;
+        border: 3px solid rgba(255, 255, 255, 0.78);
+        box-shadow:
+          0 18px 0 rgba(127, 94, 65, 0.16),
+          0 26px 45px rgba(74, 105, 44, 0.2),
+          inset 0 0 0 1px rgba(109, 76, 65, 0.08);
+        justify-content: space-between;
+      }
+      .dice-box {
+        width: 124px;
+        min-width: 124px;
+        height: 124px;
+        background:
+          radial-gradient(circle at 30% 18%, rgba(255, 255, 255, 0.8), transparent 22%),
+          linear-gradient(180deg, #ffdc66 0%, #ffad14 100%);
+        border: 4px solid #7b5a45;
+        border-radius: 32px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 12px;
+        font-size: 16px;
+        cursor: pointer;
+        box-shadow:
+          0 13px 0 #8a6b5b,
+          0 20px 26px rgba(93, 64, 55, 0.26),
+          inset 0 -8px 0 rgba(108, 73, 49, 0.16);
+        user-select: none;
+        transition:
+          transform 0.18s ease,
+          box-shadow 0.18s ease,
+          filter 0.18s ease;
+      }
+      .dice-box:hover {
+        filter: brightness(1.03);
+        transform: translateY(-3px);
+      }
+      .dice-box .dice-label {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: #4e342e;
+        text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+      }
+      .dice-face {
+        position: relative;
+        width: 62px;
+        height: 62px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(3, 1fr);
+        place-items: center;
+        padding: 8px;
+        box-sizing: border-box;
+        border-radius: 18px;
+        background:
+          radial-gradient(circle at 28% 22%, rgba(255, 255, 255, 0.95), transparent 30%),
+          linear-gradient(145deg, #ffffff 0%, #e7edf1 100%);
+        box-shadow:
+          inset -7px -8px 12px rgba(113, 126, 139, 0.2),
+          inset 5px 5px 9px rgba(255, 255, 255, 0.94),
+          0 10px 14px rgba(64, 42, 32, 0.22);
+        transform: rotate(-8deg);
+      }
+      .dice-face .pip {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #24323a;
+        box-shadow:
+          inset 0 1px 0 rgba(255, 255, 255, 0.22),
+          0 1px 2px rgba(0, 0, 0, 0.12);
+        opacity: 0;
+      }
+      .dice-face .pip:nth-child(1) {
+        grid-column: 1;
+        grid-row: 1;
+      }
+      .dice-face .pip:nth-child(2) {
+        grid-column: 2;
+        grid-row: 1;
+      }
+      .dice-face .pip:nth-child(3) {
+        grid-column: 3;
+        grid-row: 1;
+      }
+      .dice-face .pip:nth-child(4) {
+        grid-column: 1;
+        grid-row: 2;
+      }
+      .dice-face .pip:nth-child(5) {
+        grid-column: 2;
+        grid-row: 2;
+      }
+      .dice-face .pip:nth-child(6) {
+        grid-column: 3;
+        grid-row: 2;
+      }
+      .dice-face .pip:nth-child(7) {
+        grid-column: 1;
+        grid-row: 3;
+      }
+      .dice-face .pip:nth-child(8) {
+        grid-column: 2;
+        grid-row: 3;
+      }
+      .dice-face .pip:nth-child(9) {
+        grid-column: 3;
+        grid-row: 3;
+      }
+      .dice-face[data-value="1"] .pip:nth-child(5),
+      .dice-face[data-value="2"] .pip:nth-child(1),
+      .dice-face[data-value="2"] .pip:nth-child(9),
+      .dice-face[data-value="3"] .pip:nth-child(1),
+      .dice-face[data-value="3"] .pip:nth-child(5),
+      .dice-face[data-value="3"] .pip:nth-child(9),
+      .dice-face[data-value="4"] .pip:nth-child(1),
+      .dice-face[data-value="4"] .pip:nth-child(3),
+      .dice-face[data-value="4"] .pip:nth-child(7),
+      .dice-face[data-value="4"] .pip:nth-child(9),
+      .dice-face[data-value="5"] .pip:nth-child(1),
+      .dice-face[data-value="5"] .pip:nth-child(3),
+      .dice-face[data-value="5"] .pip:nth-child(5),
+      .dice-face[data-value="5"] .pip:nth-child(7),
+      .dice-face[data-value="5"] .pip:nth-child(9),
+      .dice-face[data-value="6"] .pip:nth-child(1),
+      .dice-face[data-value="6"] .pip:nth-child(3),
+      .dice-face[data-value="6"] .pip:nth-child(4),
+      .dice-face[data-value="6"] .pip:nth-child(6),
+      .dice-face[data-value="6"] .pip:nth-child(7),
+      .dice-face[data-value="6"] .pip:nth-child(9) {
+        opacity: 1;
+      }
+      .dice-box:active {
+        transform: translateY(6px) scale(0.98);
+        box-shadow:
+          0 6px 0 #8a6b5b,
+          0 12px 16px rgba(93, 64, 55, 0.2);
+      }
+      .dice-box.rolling {
+        animation: diceButtonBounce 0.42s infinite alternate;
+      }
+      .dice-box.rolling .dice-face,
+      .start-dice-face.rolling {
+        animation: diceRoll 0.48s linear infinite;
+      }
+      @keyframes diceButtonBounce {
+        from {
+          transform: translateY(0) rotate(-1deg);
         }
-        .board-container {
-            position: relative;
-            width: 490px;
-            height: 350px;
-            border: 4px solid #455a64;
-            background-color: #8bc34a;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            overflow: hidden;
+        to {
+          transform: translateY(-7px) rotate(2deg);
         }
-        .board {
-            display: grid;
-            grid-template-columns: repeat(7, 70px);
-            grid-template-rows: repeat(5, 70px);
+      }
+      @keyframes diceRoll {
+        0% {
+          transform: rotate(-8deg) scale(1) translateY(0);
         }
-        .cell {
-            width: 70px;
-            height: 70px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 16px;
-            color: rgba(0,0,0,0.4);
-            position: relative;
-            box-sizing: border-box;
-            border: 0.5px solid rgba(0,0,0,0.05);
-            z-index: 0;
+        35% {
+          transform: rotate(22deg) scale(1.08) translateY(-4px);
         }
-        .row-odd:nth-child(odd)    { background-color: #dce775; }
-        .row-odd:nth-child(even)   { background-color: #aed581; }
-        .row-even:nth-child(odd)   { background-color: #ffcc80; }
-        .row-even:nth-child(even)  { background-color: #689f38; }
-        .start-cell {
-            background-color: #8bc34a !important;
-            color: #fff !important;
+        70% {
+          transform: rotate(-18deg) scale(0.98) translateY(2px);
         }
-        .overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 1;
+        100% {
+          transform: rotate(352deg) scale(1) translateY(0);
         }
-        .token {
-            width: 28px;
-            height: 28px;
-            font-size: 22px;
-            position: absolute;
-            z-index: 10;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.5));
-            transition: top 0.5s cubic-bezier(0.25, 1, 0.5, 1), left 0.5s cubic-bezier(0.25, 1, 0.5, 1);
-            top: 290px; left: 10px;
-            pointer-events: none;
-            background: none;
-            text-shadow: 1px 1px 1px #eee,0 0 2px #999;
+      }
+      .start-order-result {
+        margin: 14px auto 14px;
+        padding: 12px 16px;
+        border-radius: 999px;
+        background: #f7f1df;
+        color: #5d4037;
+        font-weight: 700;
+        min-height: 24px;
+      }
+      .start-dice-stage {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 22px;
+        margin: 20px auto 18px;
+      }
+      .start-dice-face {
+        width: 96px;
+        height: 96px;
+        border-radius: 26px;
+        padding: 13px;
+      }
+      .start-dice-face .pip {
+        width: 12px;
+        height: 12px;
+      }
+      .start-player-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 999px;
+        background: #fff;
+        border: 1px solid rgba(109, 76, 65, 0.14);
+        color: #4e342e;
+        font-weight: 900;
+      }
+      .start-player-chip img {
+        width: 34px;
+        height: 34px;
+      }
+      .start-order-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      .start-order-list li {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 10px 12px;
+        border-radius: 18px;
+        background: #fff;
+        border: 1px solid rgba(141, 110, 99, 0.18);
+        color: #4e342e;
+        font-weight: 700;
+      }
+      .start-order-list li span {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .start-order-list li.active {
+        background: #fff4c2;
+        border-color: #ffb300;
+        box-shadow: 0 8px 20px rgba(255, 179, 0, 0.16);
+      }
+      .start-order-list img {
+        width: 26px;
+        height: 26px;
+      }
+      #startOrderDiceBtn.rolling {
+        animation: diceButtonBounce 0.42s infinite alternate;
+      }
+      .info-panel {
+        text-align: left;
+        margin-left: 20px;
+        flex-grow: 1;
+      }
+      .turn-text {
+        font-size: 18px;
+        font-weight: bold;
+        color: #555;
+      }
+      .turn-highlight {
+        font-weight: 900;
+        font-size: 20px;
+      }
+      .shaking {
+        animation: shake 0.3s infinite;
+        background: #fff176;
+      }
+      .dice-box.shaking {
+        background:
+          radial-gradient(circle at 30% 18%, rgba(255, 255, 255, 0.8), transparent 22%),
+          linear-gradient(180deg, #ffdc66 0%, #ffad14 100%);
+      }
+      .dice-box.rolling.shaking {
+        animation: diceButtonBounce 0.42s infinite alternate;
+      }
+      @keyframes shake {
+        0% {
+          transform: rotate(0deg);
         }
-        .controls {
-            display: flex;
-            align-items: center;
-            background: #fff;
-            padding: 10px 20px;
-            border-radius: 15px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
-            justify-content: space-between;
+        25% {
+          transform: rotate(10deg);
         }
-        .dice-box {
-            width: 60px;
-            height: 60px;
-            background: #fff;
-            border: 3px solid #333;
-            border-radius: 12px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 32px;
-            cursor: pointer;
-            box-shadow: 4px 4px 0 #333;
-            user-select: none;
-            transition: all 0.1s;
+        50% {
+          transform: rotate(-10deg);
         }
-        .dice-box:active {
-            transform: scale(0.9);
-            box-shadow: 2px 2px 0 #333;
+        75% {
+          transform: rotate(5deg);
         }
-        .info-panel {
-            text-align: left;
-            margin-left: 20px;
-            flex-grow: 1;
+        100% {
+          transform: rotate(0deg);
         }
-        .turn-text         { font-size: 18px; font-weight: bold; color: #555; }
-        .turn-highlight    { font-weight: 900; font-size: 20px; }
-        .shaking           { animation: shake 0.3s infinite; background: #fff176; }
-        @keyframes shake {
-            0%   { transform: rotate(0deg); }
-            25%  { transform: rotate(10deg); }
-            50%  { transform: rotate(-10deg); }
-            75%  { transform: rotate(5deg); }
-            100% { transform: rotate(0deg); }
-        }
+      }
 
-        .modal-overlay {
-            display: none;
-            position: fixed;
-            top: 0; left: 0;
-            width: 100%; height: 100%;
-            background: rgba(0,0,0,0.85);
-            z-index: 1000;
-            justify-content: center;
-            align-items: center;
-            backdrop-filter: blur(5px);
-        }
-        .modal-box {
-            background: white;
-            padding: 25px;
-            border-radius: 20px;
-            text-align: center;
-            width: 320px;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-            animation: zoomIn 0.3s ease;
-            position: relative;
-        }
-        .quiz-animal   { font-size: 50px; display: block; margin-bottom: 10px; }
-        .quiz-question { font-size: 36px; font-weight: bold; color: #333; margin: 15px 0; font-family: 'Fredoka One'; }
-        .quiz-input {
-            padding: 10px;
-            font-size: 24px;
-            width: 100px;
-            text-align: center;
-            border: 3px solid #ccc;
-            border-radius: 10px;
-            outline: none;
-        }
-        .quiz-input:focus { border-color: #2196F3; }
-        .btn-submit {
-            display: block;
-            width: 100%;
-            margin-top: 20px;
-            padding: 12px;
-            background: #4CAF50;
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-size: 18px;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: 0 4px 0 #2e7d32;
-        }
-        .btn-submit:active {
-            transform: translateY(2px);
-            box-shadow: 0 0 0;
-        }
-        #error-msg {
-            color: #f44336;
-            font-weight: bold;
-            margin-top: 10px;
-            min-height: 20px;
-            font-size: 14px;
-        }
-        .success-box {
-            background: #fff;
-            padding: 30px;
-            border-radius: 50%;
-            width: 150px;
-            height: 150px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 0 30px #4CAF50;
-            animation: bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-        .success-icon { font-size: 60px; margin-bottom: 10px; }
-        .success-text { font-weight: bold; font-size: 20px; color: #2e7d32; }
-        .modal-simple {
-            background: white;
-            border-radius: 16px;
-            box-shadow: 0 7px 32px rgba(0,0,0,0.25);
-            text-align: center;
-            padding: 36px 24px 25px 24px;
-            transition: all 0.19s;
-            position: relative;
-            max-width: 320px;
-            margin: auto;
-            font-family: 'Fredoka One', cursive;
-            color: #673900;
-        }
-        .modal-simple .btn-close-popup {
-            margin-top: 28px;
-            min-width: 120px;
-            background: #ffb900;
-            color: #673900;
-            font-family: inherit;
-            font-weight: bold;
-            border: none;
-            border-radius: 8px;
-            padding: 8px 25px;
-            font-size: 18px;
-            box-shadow: 0 2px 12px #ffdeaf70;
-            cursor: pointer;
-            position: relative;
-            left: 50%;
-            transform: translateX(-50%);
-            transition: background 0.17s;
-        }
-        .modal-simple .btn-close-popup:active {
-            background: #ffe7a8;
-        }
+      .modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.85);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+        backdrop-filter: blur(5px);
+      }
+      .modal-box {
+        background: white;
+        padding: 25px;
+        border-radius: 20px;
+        text-align: center;
+        width: 320px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+        animation: zoomIn 0.3s ease;
+        position: relative;
+      }
+      .quiz-animal {
+        font-size: 50px;
+        display: block;
+        margin-bottom: 10px;
+      }
+      .quiz-question {
+        font-size: 36px;
+        font-weight: bold;
+        color: #333;
+        margin: 15px 0;
+        font-family: "Fredoka One";
+      }
+      .quiz-input {
+        padding: 10px;
+        font-size: 24px;
+        width: 100px;
+        text-align: center;
+        border: 3px solid #ccc;
+        border-radius: 10px;
+        outline: none;
+      }
+      .quiz-input:focus {
+        border-color: #2196f3;
+      }
+      .btn-submit {
+        display: block;
+        width: 100%;
+        margin-top: 20px;
+        padding: 12px;
+        background: #4caf50;
+        color: white;
+        border: none;
+        border-radius: 10px;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 4px 0 #2e7d32;
+      }
+      .btn-submit:active {
+        transform: translateY(2px);
+        box-shadow: 0 0 0;
+      }
+      #error-msg {
+        color: #f44336;
+        font-weight: bold;
+        margin-top: 10px;
+        min-height: 20px;
+        font-size: 14px;
+      }
+      .success-box {
+        background: #fff;
+        padding: 30px;
+        border-radius: 50%;
+        width: 150px;
+        height: 150px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 0 30px #4caf50;
+        animation: bounceIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+      .success-icon {
+        font-size: 60px;
+        margin-bottom: 10px;
+      }
+      .success-text {
+        font-weight: bold;
+        font-size: 20px;
+        color: #2e7d32;
+      }
+      .modal-simple {
+        background: linear-gradient(180deg, #fffdf3 0%, #fff7d9 100%);
+        border-radius: 24px;
+        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.2);
+        text-align: center;
+        padding: 34px 26px 28px 26px;
+        transition:
+          transform 0.22s ease,
+          opacity 0.22s ease;
+        position: relative;
+        max-width: 380px;
+        width: min(92vw, 380px);
+        margin: auto;
+        font-family: "Fredoka One", cursive;
+        color: #5d4037;
+        border: 1px solid rgba(255, 202, 105, 0.35);
+      }
+      .modal-simple h2 {
+        margin-bottom: 12px;
+        font-size: 28px;
+        letter-spacing: 0.08em;
+        color: #d17e00;
+      }
+      .modal-simple p {
+        margin: 0;
+        color: #5d4037;
+        line-height: 1.65;
+        font-size: 16px;
+      }
+      .modal-simple .modal-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+        margin-top: 24px;
+      }
+      .modal-simple .modal-actions button {
+        flex: 1 1 140px;
+        min-width: 140px;
+        border: none;
+        border-radius: 18px;
+        padding: 14px 16px;
+        font-size: 16px;
+        font-family: inherit;
+        font-weight: 900;
+        background: linear-gradient(90deg, #ffc947, #ffb300);
+        color: #5d4037;
+        cursor: pointer;
+        box-shadow: 0 8px 20px rgba(255, 160, 0, 0.25);
+        transition:
+          transform 0.2s ease,
+          background 0.2s ease;
+      }
+      .modal-simple .modal-actions button:hover {
+        transform: translateY(-2px);
+        background: linear-gradient(90deg, #ffd863, #ffbb33);
+      }
+      .modal-simple .modal-actions button:active {
+        transform: translateY(0);
+      }
+      .modal-simple .btn-close-popup {
+        margin-top: 28px;
+        min-width: 120px;
+        background: #ffb900;
+        color: #673900;
+        font-family: inherit;
+        font-weight: bold;
+        border: none;
+        border-radius: 12px;
+        padding: 10px 24px;
+        font-size: 18px;
+        box-shadow: 0 4px 14px #ffdeaf70;
+        cursor: pointer;
+        position: relative;
+        left: 50%;
+        transform: translateX(-50%);
+        transition: background 0.17s;
+      }
+      .modal-simple .btn-close-popup:active {
+        background: #ffe7a8;
+      }
 
-        .win-modal-overlay {
-            display: none;
-            position: fixed;
-            top: 0; left: 0;
-            width: 100vw; height: 100vh;
-            background: rgba(0,0,0,0.73);
-            z-index: 1500;
-            justify-content: center;
-            align-items: center;
-            flex-direction: column;
-            backdrop-filter: blur(3px);
+      .win-modal-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.73);
+        z-index: 1500;
+        justify-content: center;
+        align-items: center;
+        flex-direction: column;
+        backdrop-filter: blur(3px);
+      }
+      .win-modal-box {
+        background: #fff;
+        border-radius: 22px;
+        padding: 40px 20px 34px 20px;
+        max-width: 370px;
+        width: 95vw;
+        text-align: center;
+        position: relative;
+        box-shadow: 0 20px 55px rgba(48, 35, 5, 0.24);
+        animation: zoomIn 0.28s cubic-bezier(0.65, 1.3, 0.4, 1.01);
+      }
+      .win-modal-title {
+        font-size: 32px;
+        font-family: "Fredoka One", cursive;
+        color: #f77c18;
+        line-height: 1.2;
+        margin: 6px 0 5px 0;
+        font-weight: bold;
+      }
+      .win-modal-sub {
+        font-size: 22px;
+        margin-top: 10px;
+        margin-bottom: 0;
+        color: #635611;
+      }
+      .win-modal-btns {
+        margin-top: 25px;
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+      }
+      .win-modal-btn {
+        min-width: 120px;
+        border: none;
+        border-radius: 8px;
+        padding: 10px 20px;
+        font-size: 18px;
+        font-family: inherit;
+        font-weight: bold;
+        cursor: pointer;
+        box-shadow: 0 4px 18px #ffdea374;
+        background: #ffe299;
+        color: #7b5f19;
+        transition: background 0.16s;
+      }
+      .win-modal-btn:active {
+        background: #ffd16d;
+      }
+      .win-modal-btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+        box-shadow: none;
+      }
+      .win-modal-emoji {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin-bottom: 10px;
+      }
+      .win-modal-emoji img {
+        max-width: 80px;
+        max-height: 80px;
+        width: 68px;
+        height: 68px;
+      }
+      @keyframes zoomIn {
+        from {
+          transform: scale(0.5);
+          opacity: 0;
         }
-        .win-modal-box {
-            background: #fff;
-            border-radius: 22px;
-            padding: 40px 20px 34px 20px;
-            max-width: 370px;
-            width: 95vw;
-            text-align: center;
-            position: relative;
-            box-shadow: 0 20px 55px rgba(48,35,5,0.24);
-            animation: zoomIn 0.28s cubic-bezier(.65,1.3,.4,1.01);
+        to {
+          transform: scale(1);
+          opacity: 1;
         }
-        .win-modal-title {
-            font-size: 32px;
-            font-family: 'Fredoka One', cursive;
-            color: #f77c18;
-            line-height: 1.2;
-            margin: 6px 0 5px 0;
-            font-weight: bold;
+      }
+      @keyframes bounceIn {
+        0% {
+          transform: scale(0);
         }
-        .win-modal-sub {
-            font-size: 22px;
-            margin-top: 10px;
-            margin-bottom: 0;
-            color: #635611;
+        60% {
+          transform: scale(1.1);
         }
-        .win-modal-btns {
-            margin-top: 25px;
-            display: flex;
-            justify-content: center;
-            gap: 16px;
+        100% {
+          transform: scale(1);
         }
-        .win-modal-btn {
-            min-width: 120px;
-            border: none;
-            border-radius: 8px;
-            padding: 10px 20px;
-            font-size: 18px;
-            font-family: inherit;
-            font-weight: bold;
-            cursor: pointer;
-            box-shadow: 0 4px 18px #ffdea374;
-            background: #ffe299;
-            color: #7b5f19;
-            transition: background 0.16s;
-        }
-        .win-modal-btn:active {
-            background: #ffd16d;
-        }
-        .win-modal-emoji {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            margin-bottom: 10px;
-        }
-        .win-modal-emoji img {
-            max-width: 80px; max-height: 80px;
-            width: 68px; height: 68px;
-        }
-        @keyframes zoomIn {
-            from { transform: scale(0.5); opacity: 0; }
-            to   { transform: scale(1); opacity: 1; }
-        }
-        @keyframes bounceIn {
-            0%   { transform: scale(0); }
-            60%  { transform: scale(1.1); }
-            100% { transform: scale(1); }
-        }
+      }
 
+      .top-btn-bar {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        z-index: 401;
+        pointer-events: none;
+      }
+      .back-btn {
+        background: linear-gradient(90deg, #ffe299 0%, #ffc94e 100%);
+        box-shadow:
+          0 2px 12px #bda13950,
+          0 0.5px 0 #fffbe7 inset;
+        border: none;
+        border-radius: 50%;
+        padding: 0;
+        width: 48px;
+        height: 48px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        outline: none;
+        overflow: hidden;
+        transition:
+          background 0.22s cubic-bezier(0.19, 1, 0.22, 1),
+          box-shadow 0.18s cubic-bezier(0.19, 1, 0.22, 1),
+          transform 0.17s cubic-bezier(0.19, 1, 0.22, 1);
+        z-index: 402;
+        pointer-events: auto;
+        position: static;
+      }
+      .back-btn:hover,
+      .back-btn:focus {
+        background: linear-gradient(90deg, #ffe299 15%, #ffc94e 93%);
+        box-shadow:
+          0 8px 26px #e1d0885e,
+          0 2px 10px #ffeda185;
+        transform: scale(1.13) translateY(-2px);
+      }
+      .back-btn:active {
+        transform: scale(0.97) translateY(1px);
+        box-shadow: 0 2px 9px #cfbc6370;
+      }
+      .back-btn .icon-home {
+        display: block;
+        width: 25px;
+        height: 25px;
+        min-width: 25px;
+        min-height: 25px;
+        fill: #775204;
+        filter: drop-shadow(0 1px 5px #fffde3c0);
+        pointer-events: none;
+        transition: fill 0.18s;
+      }
+      .back-btn:hover .icon-home,
+      .back-btn:focus .icon-home {
+        fill: #b3811e;
+      }
+
+      .mute-toggle-btn {
+        width: var(--audio-btn-size);
+        height: var(--audio-btn-size);
+        background: var(--audio-btn-bg);
+        box-shadow: var(--audio-btn-shadow);
+        border-radius: var(--audio-btn-radius);
+        border: none;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0;
+        transition:
+          box-shadow 0.19s,
+          background 0.18s;
+        z-index: 402;
+        pointer-events: auto;
+        position: static;
+      }
+      .mute-toggle-btn:active {
+        background: #ffe7a857;
+      }
+
+      .audio-dropdown-container {
+        position: absolute;
+        top: 69px;
+        left: 0px;
+        z-index: 34000;
+        user-select: none;
+        pointer-events: none;
+        width: 100%;
+        display: flex;
+        flex-direction: row;
+        justify-content: flex-start;
+      }
+      .audio-dropdown {
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 145px;
+        background: #fffbe4f3;
+        box-shadow: 0 6px 26px #cfbf70a9;
+        border-radius: 17px;
+        margin-top: 0px;
+        margin-left: 68px;
+        padding: 15px 18px 16px 20px;
+        z-index: 1;
+        position: absolute;
+        left: 0;
+        top: 0;
+        opacity: 0;
+        transform: translateY(-14px) scale(0.96);
+        transition:
+          opacity 0.24s,
+          transform 0.32s;
+      }
+      .audio-dropdown.show {
+        pointer-events: auto;
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        transition:
+          opacity 0.27s,
+          transform 0.38s cubic-bezier(0.55, 0.38, 0.54, 1.13);
+      }
+      .audio-volume-slider-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .audio-volume-min,
+      .audio-volume-max {
+        font-size: 0.97em;
+        color: #aa8a27;
+        user-select: none;
+        font-family: inherit;
+      }
+      .audio-volume-mute-mini {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        margin-right: 1px;
+        margin-left: 2px;
+        width: 19px;
+        height: 20px;
+        background: none;
+        border: none;
+        outline: none;
+        box-shadow: none;
+        padding: 0 !important;
+        transition: background 0.18s;
+      }
+      .audio-volume-mute-mini:active {
+        background: #ffe7a857;
+        border-radius: 12px;
+      }
+      .audio-volume-mute-mini svg {
+        display: block;
+        width: 16px;
+        height: 16px;
+        min-width: 16px;
+        min-height: 16px;
+        stroke: #fbb904;
+        transition: stroke 0.16s;
+      }
+      .audio-volume-mute-mini.muted svg {
+        stroke: #999;
+      }
+
+      .audio-volume-slider {
+        accent-color: var(--volume-slider-orange-dark);
+        width: 100px;
+        height: 5px;
+        border-radius: 6px;
+        background: none;
+        outline: none;
+        margin: 0 6px;
+      }
+      .audio-volume-slider::-webkit-slider-runnable-track {
+        height: 5px;
+        border-radius: 4px;
+        background: linear-gradient(
+          90deg,
+          var(--volume-slider-orange-dark),
+          var(--volume-slider-orange-dark-light)
+        );
+      }
+      .audio-volume-slider::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--volume-slider-orange-dark);
+        border: 2px solid #fffbe4;
+        box-shadow: 0 2px 6px #ce8a1c42;
+        cursor: pointer;
+        margin-top: -5.5px;
+        transition: background 0.15s;
+      }
+      .audio-volume-slider:focus::-webkit-slider-thumb {
+        background: #a95f08;
+        outline: 2px solid var(--volume-slider-orange-dark);
+      }
+      .audio-volume-slider::-webkit-slider-thumb:hover,
+      .audio-volume-slider:active::-webkit-slider-thumb {
+        background: #a95f08;
+      }
+      .audio-volume-slider::-moz-range-track {
+        height: 5px;
+        border-radius: 4px;
+        background: linear-gradient(
+          90deg,
+          var(--volume-slider-orange-dark),
+          var(--volume-slider-orange-dark-light)
+        );
+      }
+      .audio-volume-slider::-moz-range-thumb {
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: var(--volume-slider-orange-dark);
+        border: 2px solid #fffbe4;
+        box-shadow: 0 2px 6px #ce8a1c42;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      .audio-volume-slider:focus::-moz-range-thumb {
+        background: #a95f08;
+        outline: 2px solid var(--volume-slider-orange-dark);
+      }
+      .audio-volume-slider::-moz-range-thumb:hover,
+      .audio-volume-slider:active::-moz-range-thumb {
+        background: #a95f08;
+      }
+      .audio-volume-slider:focus {
+        outline: none;
+        box-shadow: 0 0 0 2px var(--volume-slider-orange-dark-light);
+      }
+
+      @media (max-width: 900px) {
         .top-btn-bar {
-            position: fixed;
-            top: 20px;
-            left: 20px;
-            display: flex;
-            align-items: center;
-            gap: 20px;
-            z-index: 401;
-            pointer-events: none;
+          top: 12px;
+          left: 8px;
+          gap: 10px;
         }
         .back-btn {
-            background: linear-gradient(90deg, #ffe299 0%, #ffc94e 100%);
-            box-shadow:
-                0 2px 12px #bda13950,
-                0 0.5px 0 #fffbe7 inset;
-            border: none;
-            border-radius: 50%;
-            padding: 0;
-            width: 48px;
-            height: 48px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            outline: none;
-            overflow: hidden;
-            transition:
-                background 0.22s cubic-bezier(.19,1,.22,1),
-                box-shadow 0.18s cubic-bezier(.19,1,.22,1),
-                transform 0.17s cubic-bezier(.19,1,.22,1);
-            z-index: 402;
-            pointer-events: auto;
-            position: static;
-        }
-        .back-btn:hover,
-        .back-btn:focus {
-            background: linear-gradient(90deg, #ffe299 15%, #ffc94e 93%);
-            box-shadow: 0 8px 26px #e1d0885e, 0 2px 10px #ffeda185;
-            transform: scale(1.13) translateY(-2px);
-        }
-        .back-btn:active {
-            transform: scale(0.97) translateY(1px);
-            box-shadow: 0 2px 9px #cfbc6370;
+          width: 41px;
+          height: 41px;
         }
         .back-btn .icon-home {
-            display: block;
-            width: 25px;
-            height: 25px;
-            min-width: 25px;
-            min-height: 25px;
-            fill: #775204;
-            filter: drop-shadow(0 1px 5px #fffde3c0);
-            pointer-events: none;
-            transition: fill 0.18s;
+          width: 20px;
+          height: 20px;
+          min-width: 20px;
+          min-height: 20px;
         }
-        .back-btn:hover .icon-home,
-        .back-btn:focus .icon-home {
-            fill: #b3811e;
+      }
+      @media (max-width: 600px) {
+        .top-btn-bar {
+          top: 7px;
+          left: 2vw;
+          gap: 7px;
         }
-
-        .mute-toggle-btn {
-            width: var(--audio-btn-size);
-            height: var(--audio-btn-size);
-            background: var(--audio-btn-bg);
-            box-shadow: var(--audio-btn-shadow);
-            border-radius: var(--audio-btn-radius);
-            border: none;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 0;
-            transition: box-shadow 0.19s, background 0.18s;
-            z-index: 402;
-            pointer-events: auto;
-            position: static;
+        .back-btn {
+          width: 37px;
+          height: 37px;
         }
-        .mute-toggle-btn:active { background: #ffe7a857; }
-
-        .audio-dropdown-container {
-            position: absolute;
-            top: 69px;
-            left: 0px;
-            z-index: 34000;
-            user-select: none;
-            pointer-events: none;
-            width: 100%;
-            display: flex;
-            flex-direction: row;
-            justify-content: flex-start;
+        .back-btn .icon-home {
+          width: 16px;
+          height: 16px;
+          min-width: 16px;
+          min-height: 16px;
         }
-        .audio-dropdown {
-            pointer-events: none;
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            min-width: 145px;
-            background: #fffbe4f3;
-            box-shadow: 0 6px 26px #cfbf70a9;
-            border-radius: 17px;
-            margin-top: 0px;
-            margin-left: 68px;
-            padding: 15px 18px 16px 20px;
-            z-index: 1;
-            position: absolute;
-            left: 0;
-            top: 0;
-            opacity: 0;
-            transform: translateY(-14px) scale(0.96);
-            transition: opacity 0.24s, transform 0.32s;
-        }
-        .audio-dropdown.show {
-            pointer-events: auto;
-            opacity: 1;
-            transform: translateY(0) scale(1);
-            transition: opacity 0.27s, transform 0.38s cubic-bezier(.55,.38,.54,1.13);
-        }
-        .audio-volume-slider-wrap {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .audio-volume-min,
-        .audio-volume-max {
-            font-size: 0.97em;
-            color: #aa8a27;
-            user-select: none;
-            font-family: inherit;
-        }
-        .audio-volume-mute-mini {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            margin-right: 1px;
-            margin-left: 2px;
-            width: 19px;
-            height: 20px;
-            background: none;
-            border: none;
-            outline: none;
-            box-shadow: none;
-            padding: 0 !important;
-            transition: background 0.18s;
-        }
-        .audio-volume-mute-mini:active {
-            background: #ffe7a857;
-            border-radius: 12px;
-        }
-        .audio-volume-mute-mini svg {
-            display: block;
-            width: 16px;
-            height: 16px;
-            min-width: 16px;
-            min-height: 16px;
-            stroke: #FBB904;
-            transition: stroke 0.16s;
-        }
-        .audio-volume-mute-mini.muted svg {
-            stroke: #999;
-        }
-
         .audio-volume-slider {
-            accent-color: var(--volume-slider-orange-dark);
-            width: 100px;
-            height: 5px;
-            border-radius: 6px;
-            background: none;
-            outline: none;
-            margin: 0 6px;
+          width: 70px;
         }
-        .audio-volume-slider::-webkit-slider-runnable-track {
-            height: 5px;
-            border-radius: 4px;
-            background: linear-gradient(90deg, var(--volume-slider-orange-dark), var(--volume-slider-orange-dark-light));
+        .audio-dropdown-container {
+          top: 53px;
         }
-        .audio-volume-slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            background: var(--volume-slider-orange-dark);
-            border: 2px solid #fffbe4;
-            box-shadow: 0 2px 6px #ce8a1c42;
-            cursor: pointer;
-            margin-top: -5.5px;
-            transition: background 0.15s;
+      }
+      .status-panel {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 18px;
+        margin: 12px auto 22px;
+        max-width: 980px;
+        width: min(100%, 980px);
+        padding: 0 8px;
+      }
+      .timer-box,
+      .scoreboard {
+        background: rgba(255, 255, 255, 0.94);
+        border: 2px solid rgba(109, 76, 65, 0.18);
+        border-radius: 22px;
+        box-shadow: 0 14px 30px rgba(0, 0, 0, 0.12);
+        padding: 18px 22px;
+        min-width: 220px;
+      }
+      .timer-box {
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 0.8px;
+        color: #3e2723;
+      }
+      .scoreboard h3 {
+        margin: 0 0 10px;
+        font-size: 18px;
+        color: #4e342e;
+      }
+      .player-score {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 10px;
+        padding: 12px 14px;
+        border-radius: 18px;
+        background: #fff8f0;
+        border: 1px solid rgba(255, 193, 7, 0.15);
+        transition:
+          transform 0.2s ease,
+          box-shadow 0.2s ease;
+      }
+      .player-score.active-player {
+        background: linear-gradient(135deg, #fff7e0 0%, #ffe0a8 100%);
+        border-color: #ffb300;
+        box-shadow: 0 12px 25px rgba(255, 167, 38, 0.18);
+        transform: translateY(-1px);
+      }
+      .player-score:last-child {
+        margin-bottom: 0;
+      }
+      .player-badge {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 16px;
+      }
+      .player-score .player-status {
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: #ffd54f;
+        color: #6d4c41;
+        font-size: 13px;
+        font-weight: 900;
+        letter-spacing: 0.04em;
+      }
+      .player-badge img {
+        width: 32px;
+        height: 32px;
+      }
+      .player-score.active-player .player-badge img {
+        width: 38px;
+        height: 38px;
+      }
+      .dice-display {
+        margin-top: 16px;
+        font-size: 16px;
+        color: #3e2723;
+        text-align: center;
+        line-height: 1.4;
+      }
+      @media (max-width: 720px) {
+        .controls {
+          grid-template-columns: 1fr;
+          justify-items: center;
+          gap: 14px;
+          padding: 16px;
         }
-        .audio-volume-slider:focus::-webkit-slider-thumb {
-            background: #a95f08;
-            outline: 2px solid var(--volume-slider-orange-dark);
+        .info-panel {
+          margin-left: 0;
+          text-align: center;
         }
-        .audio-volume-slider::-webkit-slider-thumb:hover,
-        .audio-volume-slider:active::-webkit-slider-thumb {
-            background: #a95f08;
+        .dice-box {
+          width: 112px;
+          min-width: 112px;
+          height: 112px;
         }
-        .audio-volume-slider::-moz-range-track {
-            height: 5px;
-            border-radius: 4px;
-            background: linear-gradient(90deg, var(--volume-slider-orange-dark), var(--volume-slider-orange-dark-light));
+        .start-dice-stage {
+          flex-direction: column;
+          gap: 14px;
         }
-        .audio-volume-slider::-moz-range-thumb {
-            width: 16px;
-            height: 16px;
-            border-radius: 50%;
-            background: var(--volume-slider-orange-dark);
-            border: 2px solid #fffbe4;
-            box-shadow: 0 2px 6px #ce8a1c42;
-            cursor: pointer;
-            transition: background 0.15s;
+        .start-order-list {
+          grid-template-columns: 1fr;
         }
-        .audio-volume-slider:focus::-moz-range-thumb {
-            background: #a95f08;
-            outline: 2px solid var(--volume-slider-orange-dark);
-        }
-        .audio-volume-slider::-moz-range-thumb:hover,
-        .audio-volume-slider:active::-moz-range-thumb {
-            background: #a95f08;
-        }
-        .audio-volume-slider:focus {
-            outline: none;
-            box-shadow: 0 0 0 2px var(--volume-slider-orange-dark-light);
-        }
-
-        @media (max-width: 900px) {
-            .top-btn-bar { top: 12px; left: 8px; gap: 10px; }
-            .back-btn { width: 41px; height: 41px; }
-            .back-btn .icon-home { width: 20px; height: 20px; min-width:20px; min-height:20px; }
-        }
-        @media (max-width: 600px) {
-            .top-btn-bar { top: 7px; left: 2vw; gap: 7px; }
-            .back-btn { width: 37px; height: 37px; }
-            .back-btn .icon-home { width: 16px; height:16px; min-width:16px; min-height:16px;}
-            .audio-volume-slider { width: 70px; }
-            .audio-dropdown-container { top: 53px; }
-        }
+      }
+      .board-container {
+        width: min(95vw, 760px);
+        height: min(95vw, 540px);
+      }
+      .board {
+        width: 100%;
+        height: 100%;
+      }
+      .cell {
+        font-size: 18px;
+      }
+      .token {
+        width: 34px;
+        height: 34px;
+      }
+      .player-option {
+        border: 2px solid transparent;
+        background: #ffffff;
+        border-radius: 18px;
+        padding: 18px;
+        cursor: pointer;
+        transition:
+          transform 0.14s ease,
+          border-color 0.14s ease,
+          box-shadow 0.14s ease;
+        text-align: center;
+      }
+      .player-option.disabled {
+        opacity: 0.4;
+        pointer-events: none;
+      }
+      .player-option:hover {
+        transform: translateY(-3px);
+        border-color: #ffa726;
+      }
+      .player-option.selected {
+        border-color: #fb8c00;
+        box-shadow: inset 0 0 0 1px #fb8c00;
+      }
+      .player-option img {
+        width: 52px;
+        height: 52px;
+        margin-bottom: 12px;
+      }
+      .player-option-name {
+        font-size: 16px;
+        font-weight: 700;
+        color: #5d4037;
+      }
+      .select-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+        gap: 14px;
+        margin-top: 18px;
+      }
+      .modal-simple h2 {
+        margin: 0 0 10px;
+        font-size: 26px;
+        color: #5d4037;
+      }
+      .modal-simple p {
+        margin: 10px 0 0;
+        color: #5d4037;
+        line-height: 1.5;
+      }
+      .modal-simple .modal-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+        margin-top: 18px;
+      }
+      .modal-simple .modal-actions button {
+        flex: 1 1 120px;
+      }
+      .podium-list {
+        list-style: none;
+        padding: 0;
+        margin: 16px 0 0;
+        text-align: left;
+      }
+      .podium-list li {
+        padding: 12px 14px;
+        border-radius: 14px;
+        background: #fff7e6;
+        margin-bottom: 10px;
+        font-weight: 700;
+        color: #5d4037;
+      }
+      .podium-list li span:last-child {
+        float: right;
+        color: #bf360c;
+      }
+      .feedback-icon {
+        font-size: 44px;
+        margin-bottom: 10px;
+        display: block;
+      }
     </style>
-</head>
-<body>
+  </head>
+  <body>
     <div class="top-btn-bar">
-        <a href="index.html" class="back-btn" tabindex="0" aria-label="Back to Home">
-            <svg class="icon-home" viewBox="0 0 32 32">
-                <path d="M17 28v-8h-2v8H8V18H4.586L16 6.586 27.414 18H24v10h-7Zm-8-12V28.001 16Zm14 12h3V17h2.414L16 4.586 3.586 17H6v11h4v-8a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v8Z"/>
-            </svg>
-        </a>
-        <button id="muteToggleBtn" class="mute-toggle-btn" aria-label="Mute / Unmute Audio" title="Mute / Unmute">
-            <svg id="icon-mute-toggle" viewBox="0 0 24 24" fill="none" stroke="#FBB904" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="24" height="24">
-                <polygon id="icon-mute-toggle-polygon" points="9 9 13 9 17 5 17 19 13 15 9 15 9 9"/>
-                <line id="icon-mute-toggle-line" x1="19" y1="5" x2="19" y2="19"></line>
-            </svg>
-        </button>
-        <div class="audio-dropdown-container" style="position:absolute;left:0;top:69px;width:350px;max-width:90vw;">
-            <div id="audioDropdown" class="audio-dropdown">
-                <div class="audio-volume-slider-wrap">
-                    <button class="audio-volume-mute-mini" id="audioMuteMiniBtn" type="button" aria-label="Mute/Unmute (Mini)">
-                        <svg id="audioMuteMiniIcon" viewBox="0 0 24 24" fill="none" stroke="#FBB904" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                            <polygon id="audioMuteMiniPoly" points="9 9 13 9 17 5 17 19 13 15 9 15 9 9"/>
-                            <line id="audioMuteMiniLine" x1="19" y1="5" x2="19" y2="19"></line>
-                        </svg>
-                    </button>
-                    <span class="audio-volume-min">0</span>
-                    <input type="range" min="0" max="100" value="100" class="audio-volume-slider" id="audioVolumeSlider" aria-label="Volume" />
-                    <span class="audio-volume-max">100</span>
-                </div>
-            </div>
+      <a
+        href="index.html"
+        class="back-btn"
+        tabindex="0"
+        aria-label="Back to Home"
+      >
+        <svg class="icon-home" viewBox="0 0 32 32">
+          <path
+            d="M17 28v-8h-2v8H8V18H4.586L16 6.586 27.414 18H24v10h-7Zm-8-12V28.001 16Zm14 12h3V17h2.414L16 4.586 3.586 17H6v11h4v-8a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v8Z"
+          />
+        </svg>
+      </a>
+      <button
+        id="muteToggleBtn"
+        class="mute-toggle-btn"
+        aria-label="Mute / Unmute Audio"
+        title="Mute / Unmute"
+      >
+        <svg
+          id="icon-mute-toggle"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#FBB904"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          width="24"
+          height="24"
+        >
+          <polygon
+            id="icon-mute-toggle-polygon"
+            points="9 9 13 9 17 5 17 19 13 15 9 15 9 9"
+          />
+          <line
+            id="icon-mute-toggle-line"
+            x1="19"
+            y1="5"
+            x2="19"
+            y2="19"
+          ></line>
+        </svg>
+      </button>
+      <div
+        class="audio-dropdown-container"
+        style="
+          position: absolute;
+          left: 0;
+          top: 69px;
+          width: 350px;
+          max-width: 90vw;
+        "
+      >
+        <div id="audioDropdown" class="audio-dropdown">
+          <div class="audio-volume-slider-wrap">
+            <button
+              class="audio-volume-mute-mini"
+              id="audioMuteMiniBtn"
+              type="button"
+              aria-label="Mute/Unmute (Mini)"
+            >
+              <svg
+                id="audioMuteMiniIcon"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="#FBB904"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              >
+                <polygon
+                  id="audioMuteMiniPoly"
+                  points="9 9 13 9 17 5 17 19 13 15 9 15 9 9"
+                />
+                <line
+                  id="audioMuteMiniLine"
+                  x1="19"
+                  y1="5"
+                  x2="19"
+                  y2="19"
+                ></line>
+              </svg>
+            </button>
+            <span class="audio-volume-min">0</span>
+            <input
+              type="range"
+              min="0"
+              max="100"
+              value="100"
+              class="audio-volume-slider"
+              id="audioVolumeSlider"
+              aria-label="Volume"
+            />
+            <span class="audio-volume-max">100</span>
+          </div>
         </div>
+      </div>
     </div>
 
-    <h1>ULAR TANGGA MATEMATIKA</h1>
-
+    <div id="welcomeModal" class="modal-overlay" style="display: flex">
+      <div class="modal-simple">
+        <h2>Ayo Main Ular Tangga Matematika!</h2>
+        <p>
+          Permainan ini dirancang untuk latihan kelas yang seru dan mudah dimengerti.
+          Pilih mode 2-4 pemain, lalu putar dadu untuk menentukan siapa mulai.
+        </p>
+        <p>
+          Setiap angka dadumu jadi tantangan soal matematika. Jawab benar untuk maju,
+          jika salah maka tetap di tempat dan giliran berikutnya.
+        </p>
+        <div class="modal-actions">
+          <button class="win-modal-btn" onclick="closeWelcome()">
+            Siap, Mulai!
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="modeModal" class="modal-overlay">
+      <div class="modal-simple">
+        <h2>Pilih Jumlah Pemain</h2>
+        <p>
+          Pilih game mode 2, 3, atau 4 pemain. Setiap pemain akan otomatis
+          menggunakan karakter hewan yang tersedia.
+        </p>
+        <div class="modal-actions">
+          <button class="win-modal-btn" onclick="selectMode(2)">
+            2 Pemain
+          </button>
+          <button class="win-modal-btn" onclick="selectMode(3)">
+            3 Pemain
+          </button>
+          <button class="win-modal-btn" onclick="selectMode(4)">
+            4 Pemain
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="startOrderModal" class="modal-overlay">
+      <div class="modal-simple">
+        <h2>Siapa yang Mulai?</h2>
+        <p id="startOrderText">
+          Setiap pemain memutar dadu untuk menentukan giliran mulai. Nilai dadu
+          terbesar akan jadi pemain pertama.
+        </p>
+        <div class="start-dice-stage">
+          <div id="startPlayerChip" class="start-player-chip">Siap mulai</div>
+          <div id="startDiceFace" class="dice-face start-dice-face" data-value="1">
+            <span class="pip"></span>
+            <span class="pip"></span>
+            <span class="pip"></span>
+            <span class="pip"></span>
+            <span class="pip"></span>
+            <span class="pip"></span>
+            <span class="pip"></span>
+            <span class="pip"></span>
+            <span class="pip"></span>
+          </div>
+        </div>
+        <div id="startOrderResult" class="start-order-result">-</div>
+        <ul id="startOrderList" class="start-order-list"></ul>
+        <div class="modal-actions">
+          <button
+            class="win-modal-btn"
+            id="startOrderDiceBtn"
+            onclick="rollStartOrderDice()"
+          >
+            Putar Dadu
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="status-panel">
+      <div class="timer-box">
+        Waktu main: <span id="timerDisplay">00:00</span>
+      </div>
+      <div class="scoreboard">
+        <h3>Papan Posisi</h3>
+        <div id="scoreboardList"></div>
+      </div>
+    </div>
     <div class="game-wrapper">
-        <div class="board-container">
-            <div id="p0" class="token" style="padding:0;">
-                <img src="https://img.icons8.com/?size=100&id=7uJob2d9mFBS&format=png&color=000000" alt="Harimau" style="width:28px;height:28px;display:block;" draggable="false" />
-            </div>
-            <div id="p1" class="token" style="font-size:25px;">
-                <img src="https://img.icons8.com/?size=100&id=gtx2QwlbvAak&format=png&color=000000" alt="Rubah" style="width:28px;height:28px;display:block;" draggable="false" />
-            </div>
-            <div id="p2" class="token" style="font-size:20px;">
-                <img src="https://img.icons8.com/?size=100&id=VbxKFvBFUSfq&format=png&color=000000" alt="Beruang" style="width:28px;height:28px;display:block;" draggable="false" />
-            </div>
-            <div id="p3" class="token" style="font-size:20px;">
-                <img src="https://img.icons8.com/?size=100&id=uEwiPVltqhdZ&format=png&color=000000" alt="Jerapah" style="width:28px;height:28px;display:block;" draggable="false" />
-            </div>
-            <div class="board" id="board"></div>
-            <svg class="overlay" width="490" height="350">
-                <line x1="385" y1="315" x2="315" y2="245" stroke="#795548" stroke-width="14" stroke-linecap="round" />
-                <line x1="385" y1="315" x2="315" y2="245" stroke="#fff" stroke-width="14" stroke-dasharray="5,8" opacity="0.6"/>
-                <line x1="35" y1="175" x2="35" y2="105" stroke="#795548" stroke-width="14" stroke-linecap="round" />
-                <line x1="35" y1="175" x2="35" y2="105" stroke="#fff" stroke-width="14" stroke-dasharray="5,8" opacity="0.6"/>
-                <line x1="455" y1="175" x2="455" y2="105" stroke="#795548" stroke-width="14" stroke-linecap="round" />
-                <line x1="455" y1="175" x2="455" y2="105" stroke="#fff" stroke-width="14" stroke-dasharray="5,8" opacity="0.6"/>
-                <path d="M 385 35 Q 350 100 315 175" stroke="#2e7d32" stroke-width="10" fill="none" stroke-linecap="round" stroke-opacity="0.8"/>
-                <circle cx="385" cy="35" r="8" fill="#1b5e20" />
-                <path d="M 245 175 Q 280 210 245 245" stroke="#e64a19" stroke-width="10" fill="none" stroke-linecap="round" stroke-opacity="0.8"/>
-                <circle cx="245" cy="175" r="8" fill="#bf360c" />
-                <path d="M 105 105 Q 70 140 105 175" stroke="#333" stroke-width="10" fill="none" stroke-linecap="round" stroke-opacity="0.8"/>
-                <circle cx="105" cy="105" r="8" fill="#000" />
-            </svg>
+      <div class="board-container">
+        <div id="p0" class="token" style="padding: 0"></div>
+        <div id="p1" class="token" style="padding: 0"></div>
+        <div id="p2" class="token" style="padding: 0"></div>
+        <div id="p3" class="token" style="padding: 0"></div>
+        <div class="board" id="board"></div>
+        <svg
+          class="overlay"
+          id="pathOverlay"
+          width="100%"
+          height="100%"
+          viewBox="0 0 760 540"
+          preserveAspectRatio="none"
+        ></svg>
+      </div>
+      <div class="controls">
+        <div class="dice-box" id="diceBtn" onclick="rollDice()">
+          <span class="dice-label">PUTAR</span>
+          <span class="dice-face dice-value" data-value="1">
+            <span class="pip"></span>
+            <span class="pip"></span>
+            <span class="pip"></span>
+            <span class="pip"></span>
+            <span class="pip"></span>
+            <span class="pip"></span>
+            <span class="pip"></span>
+            <span class="pip"></span>
+            <span class="pip"></span>
+          </span>
         </div>
-        <div class="controls">
-            <div class="dice-box" id="diceBtn" onclick="rollDice()">🎲</div>
-            <div class="info-panel">
-                <div class="turn-text">Giliran: 
-                    <span id="current-player-name" class="turn-highlight" style="color:#FF5722">
-                        <img src="https://img.icons8.com/?size=100&id=7uJob2d9mFBS&format=png&color=000000" alt="Harimau" style="width:22px;vertical-align:middle;margin-right:4px;">
-                    Harimau
-                    </span>
-                </div>
-                <div style="font-size:14px;color:#666;margin-top:4px;">Klik Dadu Utuk Jalan!</div>
-            </div>
-            <button onclick="resetGame()" style="background:#4b3315;color:white;border:none;padding:8px 15px;border-radius:5px;font-weight:bold;cursor:pointer;">Mulai Ulang</button>
+        <div class="info-panel">
+          <div class="turn-text">
+            Giliran:
+            <span
+              id="current-player-name"
+              class="turn-highlight"
+              style="color: #ff5722"
+            ></span>
+          </div>
+          <div id="diceStatus" class="dice-display">
+            Klik dadu untuk pilih tantangan.
+          </div>
         </div>
+        <button
+          onclick="resetGame()"
+          style="
+            background: #4b3315;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-weight: bold;
+            cursor: pointer;
+          "
+        >
+          Mulai Ulang
+        </button>
+      </div>
     </div>
 
     <audio id="backgroundAudio" src="audio.mp3" loop></audio>
 
     <div id="quizModal" class="modal-overlay">
-        <div class="modal-box">
-            <span id="quizIcon" class="quiz-animal">
-                <img src="https://img.icons8.com/?size=100&id=7uJob2d9mFBS&format=png&color=000000" alt="Harimau" style="width:38px;height:38px;vertical-align:middle;" id="quizIconTiger">
-            </span>
-            <h3>Jawab Untuk Lanjut!</h3>
-            <div id="quizQuestion" class="quiz-question">5 + 5 = ?</div>
-            <input type="number" id="quizAnswer" class="quiz-input" placeholder="?">
-            <div id="error-msg"></div>
-            <button class="btn-submit" onclick="checkAnswer()">JAWAB</button>
-        </div>
+      <div class="modal-box">
+        <span id="quizIcon" class="quiz-animal">
+          <img
+            src="https://img.icons8.com/?size=100&id=7uJob2d9mFBS&format=png&color=000000"
+            alt="Harimau"
+            style="width: 38px; height: 38px; vertical-align: middle"
+            id="quizIconTiger"
+          />
+        </span>
+        <h3>Tantangan Matematika</h3>
+        <div id="quizQuestion" class="quiz-question">5 + 5 = ?</div>
+        <input
+          type="number"
+          id="quizAnswer"
+          class="quiz-input"
+          placeholder="Masukkan jawaban"
+        />
+        <div id="error-msg"></div>
+        <button class="btn-submit" onclick="checkAnswer()">KIRIM JAWAB</button>
+      </div>
     </div>
 
-    <div id="successModal" class="modal-overlay" style="background:rgba(255,255,255,0.5);">
-        <div class="success-box">
-            <a href="https://www.gambaranimasi.org/cat-smiley-tepuk-tangan-2117.htm" target="_blank" rel="noopener">
-                <img src="https://www.gambaranimasi.org/data/media/2117/animasi-bergerak-smiley-tepuk-tangan-0027.gif"
-                     border="0" alt="animasi-bergerak-smiley-tepuk-tangan-0027"
-                     style="width:96px; height:96px; display:block; margin:auto; object-fit:contain;" />
-            </a>
-            <div class="success-text">HEBAT!</div>
+    <div
+      id="successModal"
+      class="modal-overlay"
+      style="background: rgba(0, 0, 0, 0.45)"
+    >
+      <div class="success-box" id="feedbackBox">
+        <div class="feedback-icon" id="feedbackIcon">✅</div>
+        <div class="success-text" id="resultFeedbackText">
+          Hebat! Jawabanmu benar.
         </div>
+      </div>
     </div>
-    
-    <div id="popupKelebihanModal" class="modal-overlay" style="z-index:2001;">
-        <div class="modal-simple">
-            <div style="font-size:42px;margin-bottom:18px;">⚠️</div>
-            <div style="font-size:20px;margin-bottom:7px;">Kelebihan langkah!</div>
-            <div style="font-size:17px;color:#6c5902;margin-bottom:10px;">Tunggu giliran depan.</div>
-            <button class="btn-close-popup" onclick="closeKelebihanPopup()">Tutup</button>
+
+    <div id="popupKelebihanModal" class="modal-overlay" style="z-index: 2001">
+      <div class="modal-simple">
+        <div style="font-size: 42px; margin-bottom: 18px">⚠️</div>
+        <div style="font-size: 20px; margin-bottom: 7px">
+          Kelebihan langkah!
         </div>
+        <div style="font-size: 17px; color: #6c5902; margin-bottom: 10px">
+          Tunggu giliran depan.
+        </div>
+        <button class="btn-close-popup" onclick="closeKelebihanPopup()">
+          Tutup
+        </button>
+      </div>
     </div>
     <div id="winModal" class="win-modal-overlay">
-        <div class="win-modal-box">
-            <div class="win-modal-emoji" id="winEmoji">
-            </div>
-            <div class="win-modal-title" id="winText"></div>
-            <div class="win-modal-sub">SELAMAT!</div>
-            <div class="win-modal-btns">
-                <button class="win-modal-btn" id="btnPlayAgain" onclick="handlePlayAgainGame()">Bermain Lagi</button>
-                <button class="win-modal-btn" id="btnHome" onclick="goToHome()">Home</button>
-            </div>
+      <div class="win-modal-box">
+        <div class="win-modal-emoji" id="winEmoji"></div>
+        <div class="win-modal-title" id="winText"></div>
+        <div class="win-modal-sub">SELAMAT!</div>
+        <ul class="podium-list" id="podiumList"></ul>
+        <div class="win-modal-btns">
+          <button
+            class="win-modal-btn"
+            id="btnPlayAgain"
+            onclick="handlePlayAgainGame()"
+          >
+            Bermain Lagi
+          </button>
+          <button class="win-modal-btn" id="btnHome" onclick="goToHome()">
+            Home
+          </button>
         </div>
+      </div>
     </div>
 
-    <audio id="bgMusic" loop style="display:none">
-        <source src="audio.mp3" type="audio/mpeg">
+    <audio id="bgMusic" loop style="display: none">
+      <source src="audio.mp3" type="audio/mpeg" />
     </audio>
 
     <script>
-        const board = document.getElementById('board');
-        const diceBtn = document.getElementById('diceBtn');
-        const nameLabel = document.getElementById('current-player-name');
-        const quizModal = document.getElementById('quizModal');
-        const successModal = document.getElementById('successModal');
-        const quizQuestionEl = document.getElementById('quizQuestion');
-        const quizInput = document.getElementById('quizAnswer');
-        const errorMsg = document.getElementById('error-msg');
-        const quizIcon = document.getElementById('quizIcon');
+      const board = document.getElementById("board");
+      const diceBtn = document.getElementById("diceBtn");
+      const nameLabel = document.getElementById("current-player-name");
+      const quizModal = document.getElementById("quizModal");
+      const feedbackModal = document.getElementById("successModal");
+      const quizQuestionEl = document.getElementById("quizQuestion");
+      const quizInput = document.getElementById("quizAnswer");
+      const errorMsg = document.getElementById("error-msg");
+      const quizIcon = document.getElementById("quizIcon");
+      const timerDisplay = document.getElementById("timerDisplay");
+      const scoreboardList = document.getElementById("scoreboardList");
+      const diceStatus = document.getElementById("diceStatus");
+      const startOrderText = document.getElementById("startOrderText");
+      const startOrderList = document.getElementById("startOrderList");
+      const startOrderResult = document.getElementById("startOrderResult");
+      const startOrderDiceBtn = document.getElementById("startOrderDiceBtn");
+      const resultFeedbackText = document.getElementById("resultFeedbackText");
+      const feedbackIcon = document.getElementById("feedbackIcon");
+      const winText = document.getElementById("winText");
+      const winEmoji = document.getElementById("winEmoji");
+      const podiumList = document.getElementById("podiumList");
 
-        const tigerIconUrl   = "https://img.icons8.com/?size=100&id=7uJob2d9mFBS&format=png&color=000000";
-        const giraffeIconUrl = "https://img.icons8.com/?size=100&id=gtx2QwlbvAak&format=png&color=000000";
-        const bearIconUrl    = "https://img.icons8.com/?size=100&id=VbxKFvBFUSfq&format=png&color=000000";
-        const jerapahIconUrl = "https://img.icons8.com/?size=100&id=uEwiPVltqhdZ&format=png&color=000000";
+      const tigerIconUrl =
+        "https://img.icons8.com/?size=100&id=7uJob2d9mFBS&format=png&color=000000";
+      const giraffeIconUrl =
+        "https://img.icons8.com/?size=100&id=gtx2QwlbvAak&format=png&color=000000";
+      const bearIconUrl =
+        "https://img.icons8.com/?size=100&id=VbxKFvBFUSfq&format=png&color=000000";
+      const jerapahIconUrl =
+        "https://img.icons8.com/?size=100&id=uEwiPVltqhdZ&format=png&color=000000";
 
-        function getPlayerAnimalIcon(pid) {
-            switch (pid) {
-                case 0: return `<img src="${tigerIconUrl}" alt="Harimau" />`;
-                case 1: return `<img src="${giraffeIconUrl}" alt="Rubah" />`;
-                case 2: return `<img src="${bearIconUrl}" alt="Beruang" />`;
-                case 3: return `<img src="${jerapahIconUrl}" alt="Jerapah" />`;
-                default: return "";
-            }
-        }
+      const animalOptions = [
+        {
+          id: "Harimau",
+          label: "Harimau",
+          icon: tigerIconUrl,
+          color: "#FF5722",
+        },
+        { id: "Rubah", label: "Rubah", icon: giraffeIconUrl, color: "#4CAF50" },
+        {
+          id: "Beruang",
+          label: "Beruang",
+          icon: bearIconUrl,
+          color: "#795548",
+        },
+        {
+          id: "Jerapah",
+          label: "Jerapah",
+          icon: jerapahIconUrl,
+          color: "#8d6e63",
+        },
+      ];
 
-        function showWinModal(player) {
-            document.getElementById('winModal').style.display = "flex";
-            document.getElementById('winEmoji').innerHTML = getPlayerAnimalIcon(player.id);
-            document.getElementById('winText').innerText = `${player.name} MENANG! 🎉`;
-        }
-        function closeWinModal() {
-            document.getElementById('winModal').style.display = "none";
-        }
-        function handlePlayAgainGame() {
-            closeWinModal();
-            resetGame();
-        }
-        function goToHome() {
-            document.body.classList.remove('fadein');
-            setTimeout(function() {
-                window.location.href = "index.html";
-            }, 320);
-        }
+      const boardRows = [
+        [29, 30, 31, 32, 33, 34, 35],
+        [28, 27, 26, 25, 24, 23, 22],
+        [15, 16, 17, 18, 19, 20, 21],
+        [14, 13, 12, 11, 10, 9, 8],
+        [1, 2, 3, 4, 5, 6, 7],
+      ];
 
-        function showKelebihanPopup() {
-            document.getElementById('popupKelebihanModal').style.display = "flex";
+      const ladderAssets = [
+        { from: 3, to: 13 },
+        { from: 6, to: 17 },
+        { from: 10, to: 24 },
+        { from: 22, to: 32 },
+      ];
+
+      const snakeAssets = [
+        { from: 34, to: 19, color: "#2e7d32", control: [610, 150] },
+        { from: 28, to: 12, color: "#3e2723", control: [35, 280] },
+        { from: 26, to: 15, color: "#00897b", control: [165, 190] },
+        { from: 20, to: 11, color: "#c62828", control: [540, 350] },
+      ];
+
+      const shortcuts = {};
+      ladderAssets.forEach(({ from, to }) => {
+        shortcuts[from] = { dest: to, type: "ladder" };
+      });
+      snakeAssets.forEach(({ from, to }) => {
+        shortcuts[from] = { dest: to, type: "snake" };
+      });
+
+      const endCell = 35;
+      const maxGameSeconds = 20 * 60;
+
+      let activePlayers = [];
+      let turnIndex = 0;
+      let currentRoll = 0;
+      let currentPlayerForQuiz = null;
+      let correctAnswer = 0;
+      let isMoving = false;
+      let gameActive = false;
+      let timerInterval = null;
+      let startTime = null;
+      let orderSelectionIndex = 0;
+      let isStartOrderRolling = false;
+
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function showModal(id) {
+        const element = $(id);
+        if (element) element.style.display = "flex";
+      }
+
+      function hideModal(id) {
+        const element = $(id);
+        if (element) element.style.display = "none";
+      }
+
+      function sleep(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      function setDiceFace(faceElement, value) {
+        if (!faceElement) return;
+        faceElement.dataset.value = String(value);
+      }
+
+      function animateDiceFace(faceElement, duration = 700) {
+        if (!faceElement) return null;
+        faceElement.classList.add("rolling");
+        return setInterval(() => {
+          setDiceFace(faceElement, Math.floor(Math.random() * 6) + 1);
+        }, 90);
+      }
+
+      function stopDiceAnimation(faceElement, intervalId, value) {
+        if (intervalId) clearInterval(intervalId);
+        setDiceFace(faceElement, value);
+        if (faceElement) faceElement.classList.remove("rolling");
+      }
+
+      function getBoardPoint(cellNum) {
+        const viewWidth = 760;
+        const viewHeight = 540;
+        const cellWidth = viewWidth / 7;
+        const cellHeight = viewHeight / 5;
+        for (let row = 0; row < boardRows.length; row++) {
+          const col = boardRows[row].indexOf(cellNum);
+          if (col !== -1) {
+            return {
+              x: col * cellWidth + cellWidth / 2,
+              y: row * cellHeight + cellHeight / 2,
+            };
+          }
         }
-        function closeKelebihanPopup() {
-            document.getElementById('popupKelebihanModal').style.display = "none";
-        }
+        return { x: cellWidth / 2, y: viewHeight - cellHeight / 2 };
+      }
 
-        const players = [
-            { id: 0, name: "Harimau", icon: "custom-tiger",   color: "#FF5722", pos: 1 },
-            { id: 1, name: "Rubah",   icon: "custom-giraffe", color: "#4CAF50", pos: 1 },
-            { id: 2, name: "Beruang", icon: "custom-bear",    color: "#795548", pos: 1 },
-            { id: 3, name: "Jerapah", icon: "custom-jerapah", color: "#000000", pos: 1 }
-        ];
+      function createSvgElement(tag, attrs = {}) {
+        const element = document.createElementNS(
+          "http://www.w3.org/2000/svg",
+          tag,
+        );
+        Object.entries(attrs).forEach(([key, value]) => {
+          element.setAttribute(key, value);
+        });
+        return element;
+      }
 
-        let turnIndex = 0;
-        let isMoving = false;
-        let correctAnswer = 0;
-
-        const shortcuts = {
-            6:  { dest: 10, type: 'ladder' },
-            15: { dest: 28, type: 'ladder' },
-            21: { dest: 22, type: 'ladder' },
-            34: { dest: 19, type: 'snake' },
-            18: { dest: 11, type: 'snake' },
-            27: { dest: 16, type: 'snake' }
+      function drawLadder(svg, asset) {
+        const start = getBoardPoint(asset.from);
+        const end = getBoardPoint(asset.to);
+        const dx = end.x - start.x;
+        const dy = end.y - start.y;
+        const length = Math.hypot(dx, dy) || 1;
+        const offsetX = (-dy / length) * 13;
+        const offsetY = (dx / length) * 13;
+        const group = createSvgElement("g");
+        const railA = {
+          x1: start.x + offsetX,
+          y1: start.y + offsetY,
+          x2: end.x + offsetX,
+          y2: end.y + offsetY,
+        };
+        const railB = {
+          x1: start.x - offsetX,
+          y1: start.y - offsetY,
+          x2: end.x - offsetX,
+          y2: end.y - offsetY,
         };
 
-        function initBoard() {
-            board.innerHTML = "";
-            const rows = [
-                [29,30,31,32,33,34,35],
-                [28,27,26,25,24,23,22],
-                [15,16,17,18,19,20,21],
-                [14,13,12,11,10,9,8],
-                [1,2,3,4,5,6,7]
-            ];
-            let rowIdx = 5;
-            rows.forEach(rowNums => {
-                rowNums.forEach(num => {
-                    const cell = document.createElement('div');
-                    cell.classList.add('cell');
-                    cell.classList.add(rowIdx % 2 === 0 ? 'row-even' : 'row-odd');
-                    cell.id = `cell-${num}`;
-                    if (num === 1) cell.classList.add('start-cell');
-                    cell.innerText = num === 1 ? "START" : num;
-                    board.appendChild(cell);
-                });
-                rowIdx--;
-            });
-            updateAllPlayerPositions();
+        group.appendChild(
+          createSvgElement("line", { ...railA, class: "ladder-rail" }),
+        );
+        group.appendChild(
+          createSvgElement("line", { ...railB, class: "ladder-rail" }),
+        );
+
+        const rungCount = Math.max(3, Math.floor(length / 52));
+        for (let i = 1; i <= rungCount; i++) {
+          const t = i / (rungCount + 1);
+          const centerX = start.x + dx * t;
+          const centerY = start.y + dy * t;
+          group.appendChild(
+            createSvgElement("line", {
+              x1: centerX + offsetX,
+              y1: centerY + offsetY,
+              x2: centerX - offsetX,
+              y2: centerY - offsetY,
+              class: "ladder-rung",
+            }),
+          );
         }
 
-        function updateAllPlayerPositions() {
-            players.forEach(function(p) {
-                const tokenDiv = document.getElementById("p" + p.id);
-                if(tokenDiv){
-                    if(p.id === 0) {
-                        tokenDiv.innerHTML = `<img src="${tigerIconUrl}" alt="Harimau" style="width:28px;height:28px;display:block;" draggable="false" />`;
-                    } else if(p.id === 1) {
-                        tokenDiv.innerHTML = `<img src="${giraffeIconUrl}" alt="Rubah" style="width:28px;height:28px;display:block;" draggable="false" />`;
-                    } else if(p.id === 2) {
-                        tokenDiv.innerHTML = `<img src="${bearIconUrl}" alt="Beruang" style="width:28px;height:28px;display:block;" draggable="false" />`;
-                    } else if(p.id === 3) {
-                        tokenDiv.innerHTML = `<img src="${jerapahIconUrl}" alt="Jerapah" style="width:28px;height:28px;display:block;" draggable="false" />`;
-                    }
-                }
-                moveTokenVisual(p.id, p.pos, false);
-            });
+        svg.appendChild(group);
+      }
+
+      function drawSnake(svg, asset) {
+        const start = getBoardPoint(asset.from);
+        const end = getBoardPoint(asset.to);
+        const [controlX, controlY] = asset.control;
+        const pathD = `M ${start.x} ${start.y} Q ${controlX} ${controlY} ${end.x} ${end.y}`;
+        const group = createSvgElement("g");
+
+        group.appendChild(
+          createSvgElement("path", {
+            d: pathD,
+            class: "snake-body",
+            stroke: asset.color,
+            "stroke-width": 24,
+          }),
+        );
+        group.appendChild(
+          createSvgElement("path", {
+            d: pathD,
+            class: "snake-highlight",
+          }),
+        );
+        group.appendChild(
+          createSvgElement("circle", {
+            cx: end.x,
+            cy: end.y,
+            r: 9,
+            fill: asset.color,
+            opacity: 0.9,
+          }),
+        );
+        group.appendChild(
+          createSvgElement("ellipse", {
+            cx: start.x,
+            cy: start.y,
+            rx: 19,
+            ry: 16,
+            fill: asset.color,
+            class: "snake-head",
+          }),
+        );
+        group.appendChild(
+          createSvgElement("circle", {
+            cx: start.x - 7,
+            cy: start.y - 5,
+            r: 5,
+            class: "snake-eye",
+          }),
+        );
+        group.appendChild(
+          createSvgElement("circle", {
+            cx: start.x + 7,
+            cy: start.y - 5,
+            r: 5,
+            class: "snake-eye",
+          }),
+        );
+        group.appendChild(
+          createSvgElement("circle", {
+            cx: start.x - 7,
+            cy: start.y - 5,
+            r: 2,
+            class: "snake-pupil",
+          }),
+        );
+        group.appendChild(
+          createSvgElement("circle", {
+            cx: start.x + 7,
+            cy: start.y - 5,
+            r: 2,
+            class: "snake-pupil",
+          }),
+        );
+        group.appendChild(
+          createSvgElement("path", {
+            d: `M ${start.x} ${start.y + 14} L ${start.x} ${start.y + 27} M ${start.x} ${start.y + 27} L ${start.x - 8} ${start.y + 35} M ${start.x} ${start.y + 27} L ${start.x + 8} ${start.y + 35}`,
+            class: "snake-tongue",
+          }),
+        );
+
+        svg.appendChild(group);
+      }
+
+      function renderBoardAssets() {
+        const pathOverlay = $("pathOverlay");
+        if (!pathOverlay) return;
+        pathOverlay.innerHTML = "";
+        ladderAssets.forEach((asset) => drawLadder(pathOverlay, asset));
+        snakeAssets.forEach((asset) => drawSnake(pathOverlay, asset));
+      }
+
+      function formatTime(seconds) {
+        const minutes = Math.floor(seconds / 60);
+        const remaining = seconds % 60;
+        return `${String(minutes).padStart(2, "0")}:${String(remaining).padStart(2, "0")}`;
+      }
+
+      function initBoard() {
+        board.innerHTML = "";
+        let rowIdx = 5;
+        boardRows.forEach((rowNums) => {
+          rowNums.forEach((num) => {
+            const cell = document.createElement("div");
+            cell.classList.add("cell");
+            cell.classList.add(rowIdx % 2 === 0 ? "row-even" : "row-odd");
+            cell.id = `cell-${num}`;
+            if (num === 1) cell.classList.add("start-cell");
+            cell.innerText = num === 1 ? "START" : num;
+            board.appendChild(cell);
+          });
+          rowIdx--;
+        });
+        renderBoardAssets();
+        updateAllPlayerPositions();
+      }
+
+      function initGamePlayers(count) {
+        activePlayers = [];
+        for (let i = 0; i < count; i++) {
+          const animal = animalOptions[i];
+          activePlayers.push({
+            id: i,
+            index: i,
+            name: animal.label,
+            label: animal.label,
+            icon: animal.icon,
+            color: animal.color,
+            pos: 1,
+            roll: 0,
+          });
+        }
+        updateAllPlayerPositions();
+        renderScoreboard();
+      }
+
+      function renderScoreboard() {
+        if (!scoreboardList) return;
+        scoreboardList.innerHTML = activePlayers
+          .map((player, index) => {
+            const isActive = index === turnIndex;
+            return `
+                <div class="player-score${isActive ? " active-player" : ""}" style="border-color: ${player.color}33;">
+                    <div class="player-badge">
+                        <img src="${player.icon}" alt="${player.label}" />
+                        <span>${player.label}</span>
+                        ${isActive ? '<span class="player-status">Sedang giliran</span>' : ""}
+                    </div>
+                    <span>Pos ${player.pos}</span>
+                </div>
+            `;
+          })
+          .join("");
+      }
+
+      function updateAllPlayerPositions() {
+        activePlayers.forEach(function (p) {
+          const tokenDiv = document.getElementById("p" + p.id);
+          if (tokenDiv) {
+            tokenDiv.innerHTML = `<img src="${p.icon}" alt="${p.label}" style="width:28px;height:28px;display:block;" draggable="false" />`;
+          }
+          moveTokenVisual(p.id, p.pos, false);
+        });
+      }
+
+      function moveTokenVisual(playerId, cellNum, animate = true) {
+        const token = document.getElementById(`p${playerId}`);
+        const targetCell = document.getElementById(`cell-${cellNum}`);
+        if (!targetCell || !token) return;
+
+        let left = targetCell.offsetLeft;
+        let top = targetCell.offsetTop;
+        if (playerId === 0) {
+          left += 5;
+          top += 5;
+        }
+        if (playerId === 1) {
+          left += 35;
+          top += 5;
+        }
+        if (playerId === 2) {
+          left += 5;
+          top += 35;
+        }
+        if (playerId === 3) {
+          left += 35;
+          top += 35;
         }
 
-        function moveTokenVisual(playerId, cellNum, animate = true) {
-            const token = document.getElementById(`p${playerId}`);
-            const targetCell = document.getElementById(`cell-${cellNum}`);
-            if (!targetCell || !token) return;
+        if (!animate) token.style.transition = "none";
+        else token.style.transition = "top 0.4s ease-out, left 0.4s ease-out";
 
-            let left = targetCell.offsetLeft;
-            let top = targetCell.offsetTop;
-            if (playerId === 0) { left += 5;  top += 5; }
-            if (playerId === 1) { left += 35; top += 5; }
-            if (playerId === 2) { left += 5;  top += 35; }
-            if (playerId === 3) { left += 35; top += 35; }
+        token.style.left = `${left}px`;
+        token.style.top = `${top}px`;
+      }
 
-            if (!animate) token.style.transition = 'none';
-            else token.style.transition = 'top 0.4s ease-out, left 0.4s ease-out';
+      function handlePlayAgainGame() {
+        closeWinModal();
+        resetGame();
+      }
 
-            token.style.left = `${left}px`;
-            token.style.top  = `${top}px`;
+      function closeWinModal() {
+        hideModal("winModal");
+      }
+
+      function goToHome() {
+        document.body.classList.remove("fadein");
+        setTimeout(function () {
+          window.location.href = "index.html";
+        }, 320);
+      }
+
+      function showKelebihanPopup() {
+        const popup = $("popupKelebihanModal");
+        if (popup) popup.style.display = "flex";
+      }
+
+      function closeKelebihanPopup() {
+        const popup = $("popupKelebihanModal");
+        if (popup) popup.style.display = "none";
+      }
+
+      function updateCurrentPlayerDisplay() {
+        if (!nameLabel) return;
+        const player = activePlayers[turnIndex];
+        if (!player) {
+          nameLabel.innerHTML = "---";
+          return;
+        }
+        nameLabel.innerHTML = `<img src="${player.icon}" alt="${player.label}" style="width:22px;vertical-align:middle;margin-right:6px;">${player.label}`;
+        nameLabel.style.color = player.color;
+      }
+
+      function updateDiceStatus(text) {
+        if (diceStatus) diceStatus.innerText = text;
+      }
+
+      function closeWelcome() {
+        hideModal("welcomeModal");
+        showModal("modeModal");
+      }
+
+      function selectMode(count) {
+        hideModal("modeModal");
+        initGamePlayers(count);
+        orderSelectionIndex = 0;
+        startOrderResult.innerText = "Dadu siap digulirkan...";
+        renderStartOrder();
+        showModal("startOrderModal");
+      }
+
+      function prepareStartOrder() {
+        orderSelectionIndex = 0;
+        activePlayers.forEach((p) => (p.roll = 0));
+        renderStartOrder();
+        showModal("startOrderModal");
+      }
+
+      function renderStartOrder() {
+        startOrderList.innerHTML = activePlayers
+          .map((player, index) => {
+            const isActive = index === orderSelectionIndex;
+            return `
+                <li class="${isActive ? "active" : ""}">
+                  <span><img src="${player.icon}" alt="${player.label}" />${player.label}</span>
+                  <strong>${player.roll > 0 ? player.roll : "-"}</strong>
+                </li>
+            `;
+          })
+          .join("");
+        if (orderSelectionIndex < activePlayers.length) {
+          const player = activePlayers[orderSelectionIndex];
+          startOrderText.innerText = `Giliran ${player.label} memutar dadu.`;
+          $("startPlayerChip").innerHTML =
+            `<img src="${player.icon}" alt="${player.label}" /> ${player.label}`;
+        } else {
+          startOrderText.innerText =
+            "Semua pemain sudah memutar. Urutan akan ditentukan.";
+          $("startPlayerChip").innerText = "Menentukan urutan...";
+        }
+      }
+
+      function rollStartOrderDice() {
+        if (
+          orderSelectionIndex >= activePlayers.length ||
+          isStartOrderRolling
+        ) {
+          return;
+        }
+        isStartOrderRolling = true;
+        startOrderDiceBtn.disabled = true;
+        startOrderDiceBtn.classList.add("rolling");
+        const startDiceElement = $("startDiceFace");
+        const diceInterval = animateDiceFace(startDiceElement, 900);
+        startOrderResult.innerText = "Dadu sedang berputar...";
+        const player = activePlayers[orderSelectionIndex];
+        startOrderText.innerText = `Giliran ${player.label} memutar dadu...`;
+        setTimeout(() => {
+          const roll = Math.floor(Math.random() * 6) + 1;
+          stopDiceAnimation(startDiceElement, diceInterval, roll);
+          player.roll = roll;
+          orderSelectionIndex += 1;
+          renderStartOrder();
+          startOrderResult.innerText = `Hasil ${player.label}: ${roll}`;
+          startOrderDiceBtn.disabled = false;
+          startOrderDiceBtn.classList.remove("rolling");
+          isStartOrderRolling = false;
+          if (orderSelectionIndex >= activePlayers.length) {
+            setTimeout(finalizeStartOrder, 1000);
+          }
+        }, 900);
+      }
+
+      function finalizeStartOrder() {
+        activePlayers.sort((a, b) => b.roll - a.roll || a.index - b.index);
+        turnIndex = 0;
+        hideModal("startOrderModal");
+        gameActive = true;
+        startTimer();
+        updateCurrentPlayerDisplay();
+        updateDiceStatus(
+          `Giliran ${activePlayers[turnIndex].label}. Putar dadu untuk tantangan.`,
+        );
+        renderScoreboard();
+      }
+
+      function startTimer() {
+        startTime = Date.now();
+        if (timerInterval) clearInterval(timerInterval);
+        timerInterval = setInterval(updateTimer, 1000);
+        updateTimer();
+      }
+
+      function updateTimer() {
+        if (!startTime) return;
+        const elapsed = Math.floor((Date.now() - startTime) / 1000);
+        timerDisplay.innerText = formatTime(elapsed);
+        if (elapsed >= maxGameSeconds) {
+          clearInterval(timerInterval);
+          handleTimeUp();
+        }
+      }
+
+      function handleTimeUp() {
+        gameActive = false;
+        const finalOrder = activePlayers
+          .slice()
+          .sort((a, b) => b.pos - a.pos || a.index - b.index);
+        showWinModal(finalOrder[0], true, finalOrder);
+      }
+
+      function showWinModal(player, timeUp = false, finalOrder = null) {
+        const winnerName = player ? player.label : "Pemain";
+        winText.innerText = timeUp
+          ? `Waktu habis! ${winnerName} paling dekat ke akhir.`
+          : `${winnerName} MENANG! 🎉`;
+        winEmoji.innerHTML = player
+          ? `<img src="${player.icon}" alt="${player.label}" />`
+          : "";
+        podiumList.innerHTML = (
+          finalOrder ||
+          activePlayers
+            .slice()
+            .sort((a, b) => b.pos - a.pos || a.index - b.index)
+        )
+          .slice(0, 4)
+          .map(
+            (player, index) =>
+              `<li>${index + 1}. ${player.label} <span>Pos ${player.pos}</span></li>`,
+          )
+          .join("");
+        showModal("winModal");
+      }
+
+      function rollDice() {
+        if (!gameActive || isMoving || activePlayers.length === 0) return;
+        const player = activePlayers[turnIndex];
+        isMoving = true;
+        diceBtn.classList.add("shaking");
+        diceBtn.classList.add("rolling");
+        const diceValue = diceBtn.querySelector(".dice-value");
+        const diceInterval = animateDiceFace(diceValue, 700);
+        updateDiceStatus(`${player.label} sedang memutar dadu...`);
+        setTimeout(() => {
+          currentRoll = Math.floor(Math.random() * 6) + 1;
+          diceBtn.classList.remove("shaking");
+          diceBtn.classList.remove("rolling");
+          stopDiceAnimation(diceValue, diceInterval, currentRoll);
+          updateDiceStatus(
+            `TOTAL dadu: ${currentRoll}. Jawab soal untuk maju.`,
+          );
+          showMathQuiz();
+        }, 700);
+      }
+
+      function showMathQuiz() {
+        const player = activePlayers[turnIndex];
+        currentPlayerForQuiz = player;
+        quizIcon.innerHTML = `<img src="${player.icon}" alt="${player.label}" style="width:38px;height:38px;vertical-align:middle;">`;
+        quizQuestionEl.innerText = generateQuestion(player.pos);
+        quizInput.value = "";
+        errorMsg.innerText = "";
+        showModal("quizModal");
+        quizInput.focus();
+      }
+
+      function generateQuestion(position) {
+        const useStory = position > 24 || Math.random() > 0.6;
+        if (!useStory) {
+          if (Math.random() < 0.5) {
+            const a = Math.floor(Math.random() * 8) + 2;
+            const b = Math.floor(Math.random() * 8) + 2;
+            correctAnswer = a * b;
+            return `${a} x ${b} = ?`;
+          }
+          const res = Math.floor(Math.random() * 8) + 2;
+          const divider = Math.floor(Math.random() * 6) + 2;
+          correctAnswer = res;
+          return `${res * divider} : ${divider} = ?`;
+        }
+        const storyType = Math.random() < 0.5 ? "multiply" : "divide";
+        if (storyType === "multiply") {
+          const a = Math.floor(Math.random() * 5) + 2;
+          const b = Math.floor(Math.random() * 6) + 2;
+          correctAnswer = a * b;
+          return `Di kandang ada ${a} kelinci, setiap kelinci diberi ${b} wortel. Berapa wortel total?`;
+        }
+        const groups = Math.floor(Math.random() * 4) + 2;
+        const each = Math.floor(Math.random() * 5) + 2;
+        correctAnswer = each;
+        return `Guru membagikan ${groups * each} buku ke ${groups} siswa sama rata. Berapa buku setiap siswa?`;
+      }
+
+      function checkAnswer() {
+        const answer = parseInt(quizInput.value, 10);
+        if (Number.isNaN(answer)) {
+          errorMsg.innerText = "Isi jawaban dengan angka terlebih dahulu.";
+          return;
+        }
+        hideModal("quizModal");
+        const success = answer === correctAnswer;
+        handleQuizResult(success);
+      }
+
+      async function animatePlayerMovement(player, targetPosition) {
+        const step = targetPosition > player.pos ? 1 : -1;
+        while (player.pos !== targetPosition) {
+          player.pos += step;
+          moveTokenVisual(player.id, player.pos, true);
+          await sleep(180);
+        }
+      }
+
+      function showFeedback(success, message) {
+        if (!feedbackModal) return;
+        feedbackIcon.innerText = success ? "✅" : "❌";
+        resultFeedbackText.innerText = message;
+        const feedbackBox = document.getElementById("feedbackBox");
+        if (feedbackBox) {
+          feedbackBox.style.background = success ? "#e8f5e9" : "#ffebee";
+        }
+        showModal("successModal");
+        setTimeout(() => hideModal("successModal"), 1200);
+      }
+
+      async function handleQuizResult(success) {
+        const player = currentPlayerForQuiz;
+        if (!player) return;
+        const moveAmount = success ? currentRoll : 0;
+        const targetPosition = success
+          ? Math.min(endCell, player.pos + moveAmount)
+          : player.pos;
+        if (success) {
+          await animatePlayerMovement(player, targetPosition);
+          const shortcut = shortcuts[player.pos];
+          if (shortcut) {
+            await sleep(300);
+            player.pos = shortcut.dest;
+            moveTokenVisual(player.id, player.pos, true);
+          }
+        }
+        renderScoreboard();
+        if (player.pos === endCell) {
+          gameActive = false;
+          clearInterval(timerInterval);
+          showWinModal(player, false);
+          return;
+        }
+        const message = success
+          ? `Benar! ${player.label} maju ${moveAmount} langkah.`
+          : `Salah! ${player.label} tetap di tempat.`;
+        showFeedback(success, message);
+        setTimeout(() => {
+          nextTurn();
+        }, 1400);
+      }
+
+      function nextTurn() {
+        turnIndex = (turnIndex + 1) % activePlayers.length;
+        updateCurrentPlayerDisplay();
+        updateDiceStatus(
+          `Giliran ${activePlayers[turnIndex].label}. Putar dadu untuk tantangan.`,
+        );
+        isMoving = false;
+        const diceValue = diceBtn.querySelector(".dice-value");
+        setDiceFace(diceValue, 1);
+      }
+
+      function resetGame() {
+        gameActive = false;
+        if (timerInterval) clearInterval(timerInterval);
+        activePlayers = [];
+        turnIndex = 0;
+        currentRoll = 0;
+        currentPlayerForQuiz = null;
+        correctAnswer = 0;
+        isMoving = false;
+        orderSelectionIndex = 0;
+        hideModal("modeModal");
+        hideModal("startOrderModal");
+        hideModal("quizModal");
+        hideModal("winModal");
+        hideModal("successModal");
+        hideModal("popupKelebihanModal");
+        initBoard();
+        updateCurrentPlayerDisplay();
+        renderScoreboard();
+        updateDiceStatus("Klik dadu untuk pilih tantangan.");
+        timerDisplay.innerText = "00:00";
+        showModal("welcomeModal");
+      }
+
+      quizInput.addEventListener("keypress", function (event) {
+        if (event.key === "Enter") {
+          checkAnswer();
+        }
+      });
+
+      initBoard();
+
+      document.addEventListener("DOMContentLoaded", function () {
+        setTimeout(function () {
+          document.body.classList.add("fadein");
+        }, 20);
+
+        showModal("welcomeModal");
+
+        var audio = document.getElementById("backgroundAudio");
+        var muteBtn = document.getElementById("muteToggleBtn");
+        var iconMain = document.getElementById("icon-mute-toggle");
+        var iconPolygonMain = document.getElementById(
+          "icon-mute-toggle-polygon",
+        );
+        var iconLineMain = document.getElementById("icon-mute-toggle-line");
+        var audioDropdown = document.getElementById("audioDropdown");
+        var audioVolumeSlider = document.getElementById("audioVolumeSlider");
+        var audioMuteMiniBtn = document.getElementById("audioMuteMiniBtn");
+        var audioMuteMiniIcon = document.getElementById("audioMuteMiniIcon");
+        var audioMuteMiniPoly = document.getElementById("audioMuteMiniPoly");
+        var audioMuteMiniLine = document.getElementById("audioMuteMiniLine");
+
+        var LS_MUTED = "mtkgame-audio-muted";
+        var LS_VOLUME = "mtkgame-audio-volume";
+
+        var savedAudioState = localStorage.getItem(LS_MUTED);
+        var savedAudioVolume = localStorage.getItem(LS_VOLUME);
+
+        function setMuteIcon(isMuted, svgElem, polyElem, lineElem) {
+          if (!svgElem || !polyElem || !lineElem) return;
+          if (isMuted) {
+            polyElem.setAttribute(
+              "points",
+              "9 9 13 9 17 5 17 19 13 15 9 15 9 9 9 9",
+            );
+            lineElem.setAttribute("x1", "1");
+            lineElem.setAttribute("y1", "1");
+            lineElem.setAttribute("x2", "23");
+            lineElem.setAttribute("y2", "23");
+            svgElem.setAttribute("stroke", "#999");
+          } else {
+            polyElem.setAttribute(
+              "points",
+              "9 9 13 9 17 5 17 19 13 15 9 15 9 9",
+            );
+            lineElem.setAttribute("x1", "19");
+            lineElem.setAttribute("y1", "5");
+            lineElem.setAttribute("x2", "19");
+            lineElem.setAttribute("y2", "19");
+            svgElem.setAttribute("stroke", "#FBB904");
+          }
         }
 
-        async function rollDice() {
-            if (isMoving) return;
-            isMoving = true;
-            const player = players[turnIndex];
-
-            diceBtn.classList.add('shaking');
-            diceBtn.innerText = "🎲";
-            await new Promise(r => setTimeout(r, 600));
-            
-            const diceVal = Math.floor(Math.random() * 6) + 1;
-            diceBtn.classList.remove('shaking');
-            diceBtn.innerText = diceVal;
-
-            let nextPos = player.pos + diceVal;
-            if (nextPos > 35) {
-                showKelebihanPopup();
-                nextTurn();
-                return;
-            }
-
-            for (let i = player.pos + 1; i <= nextPos; i++) {
-                player.pos = i;
-                moveTokenVisual(turnIndex, i, true);
-                await new Promise(r => setTimeout(r, 400));
-            }
-
-            if (shortcuts[player.pos]) {
-                await new Promise(r => setTimeout(r, 300));
-                player.pos = shortcuts[player.pos].dest;
-                moveTokenVisual(turnIndex, player.pos, true);
-            }
-
-            if (player.pos === 35) {
-                setTimeout(() => showWinModal(player), 500);
-                return;
-            }
-
-            setTimeout(showMathQuiz, 500);
+        if (savedAudioState === "true") {
+          audio.muted = true;
+        } else {
+          audio.muted = false;
+        }
+        if (savedAudioVolume) {
+          var v = parseFloat(savedAudioVolume);
+          if (!isNaN(v)) {
+            audio.volume = v / 100;
+            audioVolumeSlider.value = Math.round(v);
+          }
+        } else {
+          audio.volume = 1;
+          audioVolumeSlider.value = 100;
         }
 
-        function generateQuestion() {
-            const ops = ['+', '-', 'x', ':'];
-            const op = ops[Math.floor(Math.random() * ops.length)];
-            let a, b;
-
-            if (op === '+') {
-                a = Math.floor(Math.random() * 20) + 1;
-                b = Math.floor(Math.random() * 20) + 1;
-                correctAnswer = a + b;
-            } else if (op === '-') {
-                a = Math.floor(Math.random() * 20) + 5;
-                b = Math.floor(Math.random() * a);
-                correctAnswer = a - b;
-            } else if (op === 'x') {
-                a = Math.floor(Math.random() * 10) + 1;
-                b = Math.floor(Math.random() * 10) + 1;
-                correctAnswer = a * b;
-            } else if (op === ':') {
-                let res = Math.floor(Math.random() * 10) + 1;
-                let div = Math.floor(Math.random() * 10) + 1;
-                a = res * div;
-                b = div;
-                correctAnswer = res;
-            }
-
-            return `${a} ${op} ${b} = ?`;
+        function renderAudioIcons() {
+          setMuteIcon(audio.muted, iconMain, iconPolygonMain, iconLineMain);
+          setMuteIcon(
+            audio.muted,
+            audioMuteMiniIcon,
+            audioMuteMiniPoly,
+            audioMuteMiniLine,
+          );
+          if (audioMuteMiniBtn) {
+            if (audio.muted) audioMuteMiniBtn.classList.add("muted");
+            else audioMuteMiniBtn.classList.remove("muted");
+          }
         }
+        renderAudioIcons();
 
-        function showMathQuiz() {
-            const player = players[turnIndex];
-            if (player.id === 0) {
-                quizIcon.innerHTML = `<img src="${tigerIconUrl}" alt="Harimau" style="width:38px;height:38px;vertical-align:middle;">`;
-            } else if (player.id === 1) {
-                quizIcon.innerHTML = `<img src="${giraffeIconUrl}" alt="Rubah" style="width:38px;height:38px;vertical-align:middle;">`;
-            } else if (player.id === 2) {
-                quizIcon.innerHTML = `<img src="${bearIconUrl}" alt="Beruang" style="width:38px;height:38px;vertical-align:middle;">`;
-            } else if (player.id === 3) {
-                quizIcon.innerHTML = `<img src="${jerapahIconUrl}" alt="Jerapah" style="width:38px;height:38px;vertical-align:middle;">`;
-            }
-            quizQuestionEl.innerText = generateQuestion();
-            quizInput.value = "";
-            errorMsg.innerText = "";
-            quizModal.style.display = "flex";
-            quizInput.focus();
+        function playAudioAlways() {
+          if (!audio.muted) {
+            audio
+              .play()
+              .then(function () {})
+              .catch(function () {});
+          }
         }
+        setInterval(playAudioAlways, 2000);
+        window.addEventListener("pointerdown", playAudioAlways, {
+          once: true,
+          passive: true,
+        });
+        window.addEventListener("keydown", playAudioAlways, {
+          once: true,
+          passive: true,
+        });
+        setTimeout(playAudioAlways, 200);
 
-        function checkAnswer() {
-            const userAns = parseInt(quizInput.value);
-            if (userAns === correctAnswer) {
-                quizModal.style.display = "none";
-                successModal.style.display = "flex";
-                setTimeout(() => {
-                    successModal.style.display = "none";
-                    nextTurn();
-                }, 1500);
-            } else {
-                errorMsg.innerText = "Salah! Coba hitung lagi ya..";
-                quizInput.value = "";
-                quizInput.focus();
-            }
+        let dropdownOpen = false;
+        function showDropdown() {
+          dropdownOpen = true;
+          audioDropdown.classList.add("show");
+          setTimeout(() => {
+            audioDropdown.style.pointerEvents = "auto";
+          }, 40);
+          document.body.addEventListener(
+            "mousedown",
+            closeDropdownOnBody,
+            true,
+          );
+          document.body.addEventListener(
+            "touchstart",
+            closeDropdownOnBody,
+            true,
+          );
         }
-
-        function nextTurn() {
-            turnIndex++;
-            if (turnIndex >= players.length) turnIndex = 0;
-            const nextP = players[turnIndex];
-            if (nextP.id === 0) {
-                nameLabel.innerHTML = `<img src="${tigerIconUrl}" alt="Harimau" style="width:22px;vertical-align:middle;margin-right:4px;">${nextP.name}`;
-            } else if (nextP.id === 1) {
-                nameLabel.innerHTML = `<img src="${giraffeIconUrl}" alt="Rubah" style="width:22px;vertical-align:middle;margin-right:4px;">${nextP.name}`;
-            } else if (nextP.id === 2) {
-                nameLabel.innerHTML = `<img src="${bearIconUrl}" alt="Beruang" style="width:22px;vertical-align:middle;margin-right:4px;">${nextP.name}`;
-            } else if (nextP.id === 3) {
-                nameLabel.innerHTML = `<img src="${jerapahIconUrl}" alt="Jerapah" style="width:22px;vertical-align:middle;margin-right:4px;">${nextP.name}`;
-            }
-            nameLabel.style.color = nextP.color;
-            diceBtn.innerText = "🎲";
-            isMoving = false;
+        function hideDropdown() {
+          dropdownOpen = false;
+          audioDropdown.classList.remove("show");
+          audioDropdown.style.pointerEvents = "none";
+          setTimeout(() => {
+            document.body.removeEventListener(
+              "mousedown",
+              closeDropdownOnBody,
+              true,
+            );
+            document.body.removeEventListener(
+              "touchstart",
+              closeDropdownOnBody,
+              true,
+            );
+          }, 300);
         }
+        let closeDropdownOnBody = function (e) {
+          if (!dropdownOpen) return;
+          let t = e.target;
+          if (!muteBtn.contains(t) && !audioDropdown.contains(t)) {
+            hideDropdown();
+          }
+        };
 
-        function resetGame() {
-            players.forEach(p => p.pos = 1);
-            updateAllPlayerPositions();
-            turnIndex = 0;
-            nameLabel.innerHTML = `<img src="${tigerIconUrl}" alt="Harimau" style="width:22px;vertical-align:middle;margin-right:4px;">Harimau`;
-            nameLabel.style.color = "#FF5722";
-            isMoving = false;
-            diceBtn.innerText = "🎲";
-            quizModal.style.display = "none";
-        }
-
-        quizInput.addEventListener("keypress", function(event) {
-            if (event.key === "Enter") {
-                checkAnswer();
-            }
+        muteBtn.addEventListener("click", function (evt) {
+          evt.preventDefault();
+          evt.stopPropagation();
+          if (dropdownOpen) {
+            hideDropdown();
+          } else {
+            showDropdown();
+          }
         });
 
-        initBoard();
-
-        document.addEventListener('DOMContentLoaded', function () {
-            setTimeout(function () {
-                document.body.classList.add('fadein');
-            }, 20);
-
-            var audio = document.getElementById('backgroundAudio');
-            var muteBtn = document.getElementById('muteToggleBtn');
-            var iconMain = document.getElementById('icon-mute-toggle');
-            var iconPolygonMain = document.getElementById('icon-mute-toggle-polygon');
-            var iconLineMain = document.getElementById('icon-mute-toggle-line');
-            var audioDropdown = document.getElementById('audioDropdown');
-            var audioVolumeSlider = document.getElementById('audioVolumeSlider');
-            var audioMuteMiniBtn = document.getElementById('audioMuteMiniBtn');
-            var audioMuteMiniIcon = document.getElementById('audioMuteMiniIcon');
-            var audioMuteMiniPoly = document.getElementById('audioMuteMiniPoly');
-            var audioMuteMiniLine = document.getElementById('audioMuteMiniLine');
-
-            var LS_MUTED = 'mtkgame-audio-muted';
-            var LS_VOLUME = 'mtkgame-audio-volume';
-
-            var savedAudioState = localStorage.getItem(LS_MUTED);
-            var savedAudioVolume = localStorage.getItem(LS_VOLUME);
-
-            function setMuteIcon(isMuted, svgElem, polyElem, lineElem) {
-                if (!svgElem || !polyElem || !lineElem) return;
-                if (isMuted) {
-                    polyElem.setAttribute("points", "9 9 13 9 17 5 17 19 13 15 9 15 9 9 9 9");
-                    lineElem.setAttribute("x1", "1");
-                    lineElem.setAttribute("y1", "1");
-                    lineElem.setAttribute("x2", "23");
-                    lineElem.setAttribute("y2", "23");
-                    svgElem.setAttribute("stroke", "#999");
-                } else {
-                    polyElem.setAttribute("points", "9 9 13 9 17 5 17 19 13 15 9 15 9 9");
-                    lineElem.setAttribute("x1", "19");
-                    lineElem.setAttribute("y1", "5");
-                    lineElem.setAttribute("x2", "19");
-                    lineElem.setAttribute("y2", "19");
-                    svgElem.setAttribute("stroke", "#FBB904");
-                }
-            }
-
-            if (savedAudioState === "true") {
-                audio.muted = true;
+        if (audioMuteMiniBtn) {
+          audioMuteMiniBtn.addEventListener("click", function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            audio.muted = !audio.muted;
+            if (audio.muted) {
+              localStorage.setItem(LS_MUTED, "true");
+              audio.pause();
             } else {
-                audio.muted = false;
-            }
-            if (savedAudioVolume) {
-                var v = parseFloat(savedAudioVolume);
-                if (!isNaN(v)) {
-                    audio.volume = v / 100;
-                    audioVolumeSlider.value = Math.round(v);
-                }
-            } else {
-                audio.volume = 1;
-                audioVolumeSlider.value = 100;
-            }
-
-            function renderAudioIcons() {
-                setMuteIcon(audio.muted, iconMain, iconPolygonMain, iconLineMain);
-                setMuteIcon(audio.muted, audioMuteMiniIcon, audioMuteMiniPoly, audioMuteMiniLine);
-                if (audioMuteMiniBtn) {
-                    if (audio.muted) audioMuteMiniBtn.classList.add('muted');
-                    else audioMuteMiniBtn.classList.remove('muted');
-                }
+              localStorage.setItem(LS_MUTED, "false");
+              playAudioAlways();
             }
             renderAudioIcons();
+          });
+        }
 
-            function playAudioAlways() {
-                if (!audio.muted) {
-                    audio.play().then(function () { })
-                        .catch(function () { });
-                }
+        audioVolumeSlider.addEventListener("input", function () {
+          let val = Number(audioVolumeSlider.value);
+          let v = isNaN(val) ? 1 : Math.max(0, Math.min(val, 100));
+          audio.volume = v / 100;
+          localStorage.setItem(LS_VOLUME, String(v));
+          if (v === 0) {
+            audio.muted = true;
+            localStorage.setItem(LS_MUTED, "true");
+            audio.pause();
+          } else {
+            if (audio.muted) {
+              audio.muted = false;
+              localStorage.setItem(LS_MUTED, "false");
+              playAudioAlways();
             }
-            setInterval(playAudioAlways, 2000);
-            window.addEventListener("pointerdown", playAudioAlways, { once: true, passive: true });
-            window.addEventListener("keydown", playAudioAlways, { once: true, passive: true });
-            setTimeout(playAudioAlways, 200);
-
-            let dropdownOpen = false;
-            function showDropdown() {
-                dropdownOpen = true;
-                audioDropdown.classList.add('show');
-                setTimeout(() => {
-                    audioDropdown.style.pointerEvents = "auto";
-                }, 40);
-                document.body.addEventListener('mousedown', closeDropdownOnBody, true);
-                document.body.addEventListener('touchstart', closeDropdownOnBody, true);
-            }
-            function hideDropdown() {
-                dropdownOpen = false;
-                audioDropdown.classList.remove('show');
-                audioDropdown.style.pointerEvents = "none";
-                setTimeout(() => {
-                    document.body.removeEventListener('mousedown', closeDropdownOnBody, true);
-                    document.body.removeEventListener('touchstart', closeDropdownOnBody, true);
-                }, 300);
-            }
-            let closeDropdownOnBody = function (e) {
-                if (!dropdownOpen) return;
-                let t = e.target;
-                if (!muteBtn.contains(t) && !audioDropdown.contains(t)) {
-                    hideDropdown();
-                }
-            };
-
-            muteBtn.addEventListener('click', function (evt) {
-                evt.preventDefault();
-                evt.stopPropagation();
-                if (dropdownOpen) {
-                    hideDropdown();
-                } else {
-                    showDropdown();
-                }
-            });
-
-            if (audioMuteMiniBtn) {
-                audioMuteMiniBtn.addEventListener('click', function (e) {
-                    e.preventDefault();
-                    e.stopPropagation();
-                    audio.muted = !audio.muted;
-                    if (audio.muted) {
-                        localStorage.setItem(LS_MUTED, "true");
-                        audio.pause();
-                    } else {
-                        localStorage.setItem(LS_MUTED, "false");
-                        playAudioAlways();
-                    }
-                    renderAudioIcons();
-                });
-            }
-
-            audioVolumeSlider.addEventListener('input', function () {
-                let val = Number(audioVolumeSlider.value);
-                let v = isNaN(val) ? 1 : Math.max(0, Math.min(val, 100));
-                audio.volume = v / 100;
-                localStorage.setItem(LS_VOLUME, String(v));
-                if (v === 0) {
-                    audio.muted = true;
-                    localStorage.setItem(LS_MUTED, "true");
-                    audio.pause();
-                } else {
-                    if (audio.muted) {
-                        audio.muted = false;
-                        localStorage.setItem(LS_MUTED, "false");
-                        playAudioAlways();
-                    }
-                }
-                renderAudioIcons();
-            });
-
-            audio.addEventListener('volumechange', function () {
-                let volumePct = Math.round(audio.volume * 100);
-                if (Number(audioVolumeSlider.value) !== volumePct) {
-                    audioVolumeSlider.value = volumePct;
-                }
-                renderAudioIcons();
-            });
-
-            document.addEventListener('keydown', function (ev) {
-                if (dropdownOpen && ev.key === "Escape") hideDropdown();
-                if(document.getElementById('popupKelebihanModal').style.display === "flex" && ev.key === "Escape") {
-                    closeKelebihanPopup();
-                }
-                if(document.getElementById('winModal').style.display === "flex" && ev.key === "Escape") {
-                    closeWinModal();
-                }
-            });
-            window.addEventListener('resize', function () {
-                if (dropdownOpen) hideDropdown();
-            });
-
-            document.querySelector('.back-btn').addEventListener('click', function(e) {
-                e.preventDefault();
-                document.body.classList.remove('fadein');
-                setTimeout(function() {
-                    window.location.href = "index.html";
-                }, 510);
-            });
+          }
+          renderAudioIcons();
         });
+
+        audio.addEventListener("volumechange", function () {
+          let volumePct = Math.round(audio.volume * 100);
+          if (Number(audioVolumeSlider.value) !== volumePct) {
+            audioVolumeSlider.value = volumePct;
+          }
+          renderAudioIcons();
+        });
+
+        document.addEventListener("keydown", function (ev) {
+          if (dropdownOpen && ev.key === "Escape") hideDropdown();
+          if (
+            $("popupKelebihanModal").style.display === "flex" &&
+            ev.key === "Escape"
+          ) {
+            closeKelebihanPopup();
+          }
+          if ($("winModal").style.display === "flex" && ev.key === "Escape") {
+            closeWinModal();
+          }
+        });
+        window.addEventListener("resize", function () {
+          if (dropdownOpen) hideDropdown();
+        });
+
+        document
+          .querySelector(".back-btn")
+          .addEventListener("click", function (e) {
+            e.preventDefault();
+            document.body.classList.remove("fadein");
+            setTimeout(function () {
+              window.location.href = "index.html";
+            }, 510);
+          });
+      });
     </script>
-</body>
+  </body>
 </html>
